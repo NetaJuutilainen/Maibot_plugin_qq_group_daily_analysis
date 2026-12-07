@@ -32,6 +32,14 @@ class JobManager:
     def active_count(self) -> int:
         return sum(1 for job in self._jobs.values() if job["status"] in ACTIVE)
 
+    def active_tasks(self, kind: str = "") -> list[asyncio.Task]:
+        tasks = []
+        for job_id, task in self._tasks.items():
+            job = self._jobs.get(job_id)
+            if job is not None and (not kind or job["kind"] == kind):
+                tasks.append(task)
+        return tasks
+
     def submit(self, kind: str, group_id: str, day: str, work, source: str = "webui") -> dict:
         active = self.active_for(group_id)
         if active is not None:

@@ -24,7 +24,7 @@ from maibot_sdk.types import HookMode
 from pydantic import field_validator
 
 from .comic import (
-    COMIC_STYLES, RECOVERABLE_STATUSES, ComicRequestBook, DrawpicClient,
+    COMIC_4K_WAIT_SECONDS, COMIC_STYLES, RECOVERABLE_STATUSES, ComicRequestBook, DrawpicClient,
     DrawpicError, build_draw_prompt, detect_drawpic_variant, new_request_id, normalize_storyboard,
     select_window_topics, storyboard_prompt, _effective_panels,
 )
@@ -955,6 +955,7 @@ class GroupDailyAnalysisPlugin(MaiBotPlugin):
     _dirty: bool = False
     _tasks: ClassVar[list] = []
     _available_model_tasks: ClassVar[list[str]] = ["auto", "utils", "replyer", "planner", "memory", "mid_memory", "learner", "vlm", "expression_use", "emoji", "voice", "embedding"]
+    _COMIC_RECOVERY_POLL_SECONDS: ClassVar[int] = 60
 
     async def on_load(self) -> None:
         self._report_store = ReportStore(self.ctx.paths.data_dir)
@@ -1040,13 +1041,22 @@ class GroupDailyAnalysisPlugin(MaiBotPlugin):
             asyncio.create_task(self._daily_loop()),
             asyncio.create_task(self._weekly_loop()),
             asyncio.create_task(self._flush_loop()),
+            asyncio.create_task(self._comic_recovery_loop()),
         ]
         await self._sync_llm_tools_state()
         self.ctx.logger.info("群聊每日分析插件已加载（每日日报，/日报 可手动生成）")
 
     async def on_unload(self) -> None:
-        for task in self._tasks:
+        comic_tasks = self._jobs.active_tasks("comic") if hasattr(self, "_jobs") else []
+        for task in comic_tasks:
             task.cancel()
+        if comic_tasks:
+            await asyncio.gather(*comic_tasks, return_exceptions=True)
+        managed = list(self._tasks)
+        for task in managed:
+            task.cancel()
+        if managed:
+            await asyncio.gather(*managed, return_exceptions=True)
         # 宿主在注册失败时也会调 on_unload（此时 on_load 未跑过）；
         # 不落盘，避免把类变量空默认值写成 stats.json 覆盖真实统计（2026-11-11 实测事故）
         if self._stats_loaded:
@@ -4053,7 +4063,12 @@ class GroupDailyAnalysisPlugin(MaiBotPlugin):
 
     @API("cancel", version="1")
     async def webui_cancel(self, group_id: str) -> dict:
-        return self._jobs.cancel(group_id)
+        result = self._jobs.cancel(group_id)
+        if result.get("accepted"):
+            job = self._jobs.active_for(group_id)
+            if job is not None:
+                job["comic_cancel_requested"] = True
+        return result
 
     # ------------------------------------------------------------------ 群聊漫画（P3，麦麦绘图协作）
 
@@ -4104,6 +4119,7 @@ class GroupDailyAnalysisPlugin(MaiBotPlugin):
 
     def _load_ref_images(self, only_ids: list[str] | None = None) -> tuple[list[str], list[str]]:
         """读取参考图为 base64 列表（每张≤8MiB、总≤40MiB，与 drawpic 源图限制一致）。"""
+        from PIL import Image
         ref_ids: list[str] = []
         images: list[str] = []
         total = 0
@@ -4116,6 +4132,30 @@ class GroupDailyAnalysisPlugin(MaiBotPlugin):
             try:
                 raw = (self._comic_refs_dir() / row["ref_id"]).read_bytes()
             except OSError:
+                continue
+            if not images:
+                try:
+                    with Image.open(io.BytesIO(raw)) as opened:
+                        fmt = (opened.format or "").upper()
+                        if max(opened.size) > 1536:
+                            if "A" in opened.getbands() or "transparency" in opened.info:
+                                img = opened.convert("RGBA")
+                                fmt = "PNG"
+                            elif opened.mode != "RGB":
+                                img = opened.convert("RGB")
+                            else:
+                                img = opened.copy()
+                            img.thumbnail((1536, 1536), Image.LANCZOS)
+                            buf = io.BytesIO()
+                            if fmt == "JPEG":
+                                img.convert("RGB").save(buf, format="JPEG")
+                            else:
+                                img.save(buf, format="PNG")
+                            raw = buf.getvalue()
+                except (OSError, ValueError, Image.DecompressionBombError):
+                    continue
+            size = len(raw)
+            if size > 8 * 1024 * 1024 or total + size > 40 * 1024 * 1024:
                 continue
             ref_ids.append(row["ref_id"])
             images.append(base64.b64encode(raw).decode("ascii"))
@@ -4576,17 +4616,21 @@ class GroupDailyAnalysisPlugin(MaiBotPlugin):
                     job["error"] = f"绘图任务未受理（{exc.code}）：{exc.message}"[:300]
                 return "failed"
             state["task_id"] = str(result.get("task_id") or "")
-            await asyncio.to_thread(self._comic_book.update, request_id, task_id=state["task_id"], status="running")
+            state["comic_transfer"] = self._comic_transfer_flag(result, False)
+            await asyncio.to_thread(self._comic_book.update, request_id, task_id=state["task_id"],
+                                    status="running", comic_transfer=state["comic_transfer"])
             return await self._comic_wait_and_save(job, client, state, stream_id, group_id, day, style, meta)
         except asyncio.CancelledError:
-            await self._comic_cancel_cleanup(client, state)
+            await self._comic_cancel_cleanup(client, state,
+                                            user_cancelled=bool(job.get("comic_cancel_requested")))
             raise
 
     async def _comic_resume_work(self, job, stream_id: str, group_id: str, day: str, entry: dict) -> str:
         """恢复只走只读查询：有 task_id 查 task，没有就按原请求键 request 找回；任何情况不重新 submit。"""
         client = DrawpicClient(self.ctx.api)
         request_id = str(entry.get("request_id") or "")
-        state = {"request_id": request_id, "task_id": str(entry.get("task_id") or "")}
+        state = {"request_id": request_id, "task_id": str(entry.get("task_id") or ""),
+                 "comic_transfer": entry.get("comic_transfer") is True}
         try:
             if not state["task_id"]:
                 job["stage"] = "按请求键查证原任务（不重新提交）"
@@ -4609,25 +4653,60 @@ class GroupDailyAnalysisPlugin(MaiBotPlugin):
                                             error="原请求尚无任务 ID")
                     job["error"] = "原请求尚未取得任务 ID（可能仍在受理），请稍后再恢复"
                     return "failed"
-                await asyncio.to_thread(self._comic_book.update, request_id, task_id=state["task_id"])
+                state["comic_transfer"] = self._comic_transfer_flag(
+                    found, state["comic_transfer"])
+                await asyncio.to_thread(self._comic_book.update, request_id, task_id=state["task_id"],
+                                        comic_transfer=state["comic_transfer"])
             report_meta = await asyncio.to_thread(self._report_store.detail, group_id, day)
             style = str(entry.get("style") or "four_panel")
             if style not in COMIC_STYLES:
                 style = "four_panel"
             return await self._comic_wait_and_save(job, client, state, stream_id, group_id, day, style, report_meta)
         except asyncio.CancelledError:
-            await self._comic_cancel_cleanup(client, state)
+            await self._comic_cancel_cleanup(client, state,
+                                            user_cancelled=bool(job.get("comic_cancel_requested")))
             raise
+
+    async def _comic_peek(self, entry: dict) -> dict:
+        """只读查证原请求；按已有 task_id 或原 request_id 查询，绝不提交新任务。"""
+        client = DrawpicClient(self.ctx.api)
+        request_id = str(entry.get("request_id") or "")
+        task_id = str(entry.get("task_id") or "")
+        if task_id:
+            found = await client.task(task_id)
+        else:
+            found = await client.request(request_id)
+        found_task_id = str(found.get("task_id") or "")
+        if found_task_id:
+            fields = {"task_id": found_task_id}
+            if type(found.get("comic_transfer")) is bool:
+                fields["comic_transfer"] = found["comic_transfer"]
+            await asyncio.to_thread(self._comic_book.update, request_id, **fields)
+        return found
+
+    @staticmethod
+    def _comic_transfer_flag(task: dict, fallback: bool) -> bool:
+        """仅接受 Drawpic 明确返回的布尔值；旧响应缺字段时保留已知状态。"""
+        value = task.get("comic_transfer")
+        return value if type(value) is bool else fallback
+
+    @staticmethod
+    def _comic_transfer_ready(task: dict) -> bool:
+        return task.get("comic_transfer") is True and str(task.get("status") or "") == "completed"
 
     async def _comic_wait_and_save(self, job, client: DrawpicClient, state: dict, stream_id: str,
                                    group_id: str, day: str, style: str, report_meta: dict) -> str:
         ccfg = self._comic_cfg()
         request_id, task_id = state["request_id"], state["task_id"]
+        is_transfer = bool(state.get("comic_transfer"))
         try:
             budget = max(60, min(3600, int(ccfg.max_wait_seconds or 300)))
         except (TypeError, ValueError):
             budget = 300
-        deadline = time.monotonic() + budget
+        if is_transfer:
+            budget = COMIC_4K_WAIT_SECONDS
+        started = time.monotonic()
+        deadline = started + budget
         while True:
             job["stage"] = "等待绘图完成"
             try:
@@ -4646,6 +4725,13 @@ class GroupDailyAnalysisPlugin(MaiBotPlugin):
                 job["error"] = f"绘图进度查询失败；请求键已保留，可到漫画廊「恢复进度」继续查证（{exc.message}）"[:300]
                 return "failed"
             status = str(task.get("status") or "")
+            transfer = self._comic_transfer_flag(task, is_transfer)
+            if transfer != is_transfer:
+                is_transfer = transfer
+                state["comic_transfer"] = transfer
+                await asyncio.to_thread(self._comic_book.update, request_id, comic_transfer=transfer)
+                if transfer:
+                    deadline = max(deadline, started + COMIC_4K_WAIT_SECONDS)
             if status in ("failed", "rejected", "cancelled"):
                 error = task.get("error") if isinstance(task.get("error"), dict) else {}
                 message = str(error.get("message") or task.get("message") or "")[:200]
@@ -4662,10 +4748,20 @@ class GroupDailyAnalysisPlugin(MaiBotPlugin):
                 return "failed"
             if status == "completed":
                 break
+            if status not in ("pending", "running"):
+                await asyncio.to_thread(self._comic_book.update, request_id, status="unconfirmed",
+                                        error=f"远端返回未知状态：{status}"[:300])
+                job["error"] = f"远端任务状态未知（{status}）；请求键已保留，请稍后恢复查证，不要直接重画"
+                return "failed"
             if state.get("book_status") != status:
                 state["book_status"] = status
-                await asyncio.to_thread(self._comic_book.update, request_id, status=status or "running")
+                await asyncio.to_thread(self._comic_book.update, request_id, status=status)
             if time.monotonic() >= deadline:
+                if is_transfer:
+                    await asyncio.to_thread(self._comic_book.update, request_id, status="waiting_image",
+                                            error="等待超过 600 秒，后台继续查询原任务")
+                    job["error"] = "4K 绘图仍在后台；已保留原任务，后台会继续查询并在完成后存档"
+                    return "failed"
                 job["error"] = "等待绘图超时；进度已保留，可到漫画廊「恢复进度」继续等待"
                 return "failed"
             retry_ms = task.get("retry_after_ms")
@@ -4705,17 +4801,20 @@ class GroupDailyAnalysisPlugin(MaiBotPlugin):
                 return "failed"
         await asyncio.to_thread(self._comic_book.update, request_id, status="completed", error="")
         job["stage"] = "发送漫画"
+        if not await asyncio.to_thread(self._comic_book.claim_send, request_id):
+            job["error"] = "发送记录已存在或回执未明；后台不会重复发送，请核对群消息后人工重发"
+            return "failed"
         sent = await self._send_comic_image(stream_id, send_blob)
         if sent:
             if comic_meta is not None:
                 await asyncio.to_thread(self._report_store.mark_comic_sent, group_id, day, comic_meta["revision"])
-            await asyncio.to_thread(self._comic_book.update, request_id, sent=True)
-        elif comic_meta is not None:
-            await asyncio.to_thread(self._comic_book.update, request_id, error="已存档，发送回执失败（图可能已实际送达）")
-            job["error"] = "漫画已存档，但发送回执为失败；图可能已实际送达，请先在群里核对再决定是否到漫画廊重发"
+            await asyncio.to_thread(self._comic_book.finish_send, request_id)
         else:
-            await asyncio.to_thread(self._comic_book.update, request_id, error="发送回执失败（本地存盘已关闭）")
-            job["error"] = "漫画已生成但发送回执为失败；本地存盘已关闭，无法从存档重发"
+            await asyncio.to_thread(self._comic_book.fail_send, request_id, ambiguous=is_transfer)
+            if is_transfer:
+                job["error"] = "发送回执失败，图可能已实际送达；后台不会自动补发，请核对群消息后人工重发"
+            else:
+                job["error"] = "漫画发送失败，可到漫画廊人工重发"
 
         async def _upload_album(delay_s: float) -> None:
             if delay_s > 0:
@@ -4739,16 +4838,16 @@ class GroupDailyAnalysisPlugin(MaiBotPlugin):
                 self._spawn(_upload_album(self._ALBUM_AFTER_SEND_FAIL_DELAY_S))
         return "ok" if sent else "failed"
 
-    async def _comic_cancel_cleanup(self, client: DrawpicClient, state: dict) -> None:
-        """取消时尽力通知远端并落账本；已成图的条目不改状态（存档仍可重发）。"""
-        if state.get("task_id"):
+    async def _comic_cancel_cleanup(self, client: DrawpicClient, state: dict, *, user_cancelled: bool) -> None:
+        """仅 WebUI 主动取消才通知远端；卸载/重载/超时保留原任务供后台恢复。"""
+        if user_cancelled and state.get("task_id"):
             try:
                 await client.cancel(state["task_id"])
             except Exception:
                 pass
         request_id = state.get("request_id") or ""
         entry = self._comic_book.get(request_id) if request_id else None
-        if entry is not None and entry.get("status") != "completed":
+        if user_cancelled and entry is not None and entry.get("status") != "completed":
             try:
                 await asyncio.to_thread(self._comic_book.update, request_id, status="cancelled")
             except Exception:
@@ -4788,17 +4887,104 @@ class GroupDailyAnalysisPlugin(MaiBotPlugin):
         return out if 0 < len(out) < len(blob) else blob
 
     async def _send_archived_comic(self, job, stream_id: str, group_id: str, day: str,
-                                   revision: str, request_id: str) -> str:
+                                   revision: str, request_id: str, *, manual: bool = True) -> str:
         job["stage"] = "重发漫画存档（不重新绘图）"
         blob = await asyncio.to_thread(self._report_store.read_comic_bytes, group_id, day, revision)
         blob = await asyncio.to_thread(self._comic_send_blob, blob)
+        has_entry = bool(request_id) and await asyncio.to_thread(self._comic_book.get, request_id) is not None
+        if has_entry and not await asyncio.to_thread(self._comic_book.claim_send, request_id, manual=manual):
+            job["error"] = "发送记录不存在或已发送，无需重复重发"
+            return "failed"
         if await self._send_comic_image(stream_id, blob):
             await asyncio.to_thread(self._report_store.mark_comic_sent, group_id, day, revision)
-            if request_id:
-                await asyncio.to_thread(self._comic_book.update, request_id, sent=True)
+            if has_entry:
+                await asyncio.to_thread(self._comic_book.finish_send, request_id)
             return "ok"
+        if has_entry:
+            entry = await asyncio.to_thread(self._comic_book.get, request_id) or {}
+            await asyncio.to_thread(self._comic_book.fail_send, request_id,
+                                    ambiguous=entry.get("comic_transfer") is True)
         job["error"] = "漫画发送失败，请稍后重试"
         return "failed"
+
+    async def _comic_recovery_loop(self) -> None:
+        """只恢复新的 4K 请求；始终查询原 request_id/task_id，不重新提交。"""
+        while True:
+            try:
+                await asyncio.sleep(self._COMIC_RECOVERY_POLL_SECONDS)
+                await self._comic_recover_pending()
+            except asyncio.CancelledError:
+                raise
+            except Exception as exc:
+                self.ctx.logger.warning("[comic] 4K 后台恢复检查失败: %s", type(exc).__name__)
+
+    async def _comic_recover_pending(self) -> None:
+        if not self._comic_cfg().enabled or not await self._drawpic_ready():
+            return
+        entries = await asyncio.to_thread(self._comic_book.background_recoverable)
+        for entry in entries:
+            group_id = str(entry.get("group_id") or "")
+            day = str(entry.get("day") or "")
+            request_id = str(entry.get("request_id") or "")
+            if not group_id or not day or self._jobs.active_for(group_id) is not None:
+                continue
+            latest = await asyncio.to_thread(self._comic_book.latest, group_id, day)
+            if latest is None or latest.get("request_id") != request_id:
+                continue
+            try:
+                stream_id, _ = self._webui_group(group_id)
+            except ValueError:
+                continue
+            try:
+                meta = await asyncio.to_thread(self._report_store.comic_detail, group_id, day)
+            except (OSError, ValueError):
+                meta = None
+            has_archive = meta is not None and meta.get("request_id") == request_id and not meta.get("sent")
+            try:
+                remote = await self._comic_peek(entry)
+            except DrawpicError as exc:
+                if not has_archive and exc.code == "REQUEST_NOT_FOUND":
+                    await asyncio.to_thread(self._comic_book.update, request_id, status="failed",
+                                            error="远端无原请求记录")
+                if not has_archive:
+                    continue
+                remote = {}
+            latest = await asyncio.to_thread(self._comic_book.latest, group_id, day)
+            current = await asyncio.to_thread(self._comic_book.get, request_id)
+            if (latest is None or latest.get("request_id") != request_id or current is None
+                    or current.get("sent") or current.get("status") in {
+                        "sending", "send_unconfirmed", "cancelled"}):
+                continue
+            transfer = self._comic_transfer_flag(remote, current.get("comic_transfer") is True)
+            if not transfer or (not self._comic_transfer_ready(remote) and not has_archive):
+                continue
+            if has_archive:
+                async def resend(job, meta=meta, stream_id=stream_id, group_id=group_id,
+                                 day=day, request_id=request_id):
+                    latest = await asyncio.to_thread(self._comic_book.latest, group_id, day)
+                    current = await asyncio.to_thread(self._comic_book.get, request_id)
+                    if (latest is None or latest.get("request_id") != request_id or current is None
+                            or current.get("sent") or current.get("status") in {
+                                "sending", "send_unconfirmed", "cancelled"}):
+                        job["error"] = "恢复记录已不是最新或投递状态已改变，后台停止自动处理"
+                        return "failed"
+                    return await self._send_archived_comic(
+                        job, stream_id, group_id, day, meta["revision"], request_id, manual=False)
+
+                self._jobs.submit("comic", group_id, day, resend, source="auto")
+                continue
+
+            async def work(job, stream_id=stream_id, group_id=group_id, day=day, request_id=request_id):
+                latest = await asyncio.to_thread(self._comic_book.latest, group_id, day)
+                current = await asyncio.to_thread(self._comic_book.get, request_id)
+                if (latest is None or latest.get("request_id") != request_id or current is None
+                        or current.get("sent") or current.get("status") in {
+                            "sending", "send_unconfirmed", "cancelled"}):
+                    job["error"] = "恢复记录已不是最新或投递状态已改变，后台停止自动处理"
+                    return "failed"
+                return await self._comic_resume_work(job, stream_id, group_id, day, current)
+
+            self._jobs.submit("comic", group_id, day, work, source="auto")
 
     async def _maybe_auto_comic(self, stream_id: str, day: str) -> None:
         """日报发送成功后的漫画联动入口；任何异常都不影响日报结果。"""
@@ -5690,7 +5876,9 @@ class GroupDailyAnalysisPlugin(MaiBotPlugin):
                     job["error"] = f"绘图任务未受理（{exc.code}）：{exc.message}"[:300]
                 return "failed"
             state["task_id"] = str(result.get("task_id") or "")
-            await asyncio.to_thread(self._comic_book.update, request_id, task_id=state["task_id"], status="running")
+            state["comic_transfer"] = self._comic_transfer_flag(result, False)
+            await asyncio.to_thread(self._comic_book.update, request_id, task_id=state["task_id"],
+                                    status="running", comic_transfer=state["comic_transfer"])
             report_meta_for_save = {
                 "group_name": group_name,
                 "message_count": msg_count,
@@ -5702,7 +5890,8 @@ class GroupDailyAnalysisPlugin(MaiBotPlugin):
                 job, client, state, stream_id, group_id, target_slot, style, report_meta_for_save,
             )
         except asyncio.CancelledError:
-            await self._comic_cancel_cleanup(client, state)
+            await self._comic_cancel_cleanup(client, state,
+                                            user_cancelled=bool(job.get("comic_cancel_requested")))
             raise
 
     def _prune_stale_streams(self) -> tuple[int, int]:

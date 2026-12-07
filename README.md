@@ -10,7 +10,7 @@
 
   <!-- Badges -->
   <p>
-    <img src="https://img.shields.io/badge/Version-1.7.0-3d7bfb?style=flat-square&labelColor=1e293b" alt="Version 1.7.0">
+    <img src="https://img.shields.io/badge/Version-1.7.1-3d7bfb?style=flat-square&labelColor=1e293b" alt="Version 1.7.1">
     <img src="https://img.shields.io/badge/MaiBot-%3E%3D1.3.19-2f6bf0?style=flat-square&labelColor=1e293b" alt="MaiBot >= 1.3.19">
     <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-22c55e?style=flat-square&labelColor=1e293b" alt="License: MIT"></a>
     <img src="https://img.shields.io/github/stars/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis?label=Stars&color=eab308&style=flat-square&labelColor=1e293b" alt="Stars">
@@ -20,7 +20,7 @@
   <p>
     每天自动生成群聊图文日报：<b>高光话题</b> · <b>神人称号</b> · <b>金句宝藏瓶</b> · <b>聊天质量锐评</b><br/>
     支持 <b>多天汇总与定时周报</b>、<b>单日 / 多天漫画</b>、<b>WebUI 控制台</b>、<b>LLM 原生工具</b> 与 <b>自动上传 QQ 群相册</b><br/>
-    <sub>移植重构自 AstrBot 插件 <a href="https://github.com/SXP-Simon/astrbot_plugin_qq_group_daily_analysis">astrbot_plugin_qq_group_daily_analysis</a>（MIT）· 当前版本 <b>1.7.0</b></sub>
+    <sub>移植重构自 AstrBot 插件 <a href="https://github.com/SXP-Simon/astrbot_plugin_qq_group_daily_analysis">astrbot_plugin_qq_group_daily_analysis</a>（MIT）· 当前版本 <b>1.7.1</b></sub>
   </p>
 
   <!-- Quick Navigation -->
@@ -48,7 +48,7 @@
 | 📊 **日报分析** | 话题 / 称号 / 金句 / 锐评四板块；人格标签 `sbti` / `mbti` / `acgti`；滚动 24h 统计（跨天、不依赖整日在线） |
 | 📅 **多天与周报** | 支持 `/日报 天数`、`/周报` 与定时周报（周报日自动替代定时日报、失败自动补日报）；存档优先 / 按天提炼 / 分层抽样三种策略自动逐级降级，缺天包容且独立存档不覆盖当日日报 |
 | 🎨 **日报输出** | 12 套主题本地渲染（断网、三档降级）；可选云端加速；可选 HTML 直发群文件；自动上传群相册 |
-| 🎞️ **漫画生成** | 17 套风格 + 顺序 / 随机 / 洗牌轮换；支持 `/漫画 天数` 多天漫画（全窗口最热话题、格数跟随分镜设置）；多角色方案 + 每日随机角色；参考图管理与参考图优先裁决；经麦麦绘图 (`drawpic`) 协作；幂等恢复不重画 |
+| 🎞️ **漫画生成** | 17 套风格 + 顺序 / 随机 / 洗牌轮换；支持 `/漫画 天数` 多天漫画（全窗口最热话题、格数跟随分镜设置）；多角色方案 + 每日随机角色；参考图管理与参考图优先裁决；经麦麦绘图 (`drawpic`) 协作；幂等恢复不重画；可选 4K 原图后台接续 |
 | 🖥️ **WebUI 控制台** | 报告库（日报 / 多天 / 周报生成与范围开销预览 / 筛选 / 重发 / 零 Token 重绘 / 删除 / 取消）；漫画廊（含多天生成与窗口话题预览）；统计与数据 |
 | 📈 **统计与 Token** | 48h / 7 / 14 / 30 天趋势（折线 / 堆叠柱 / 表格）；多天/周报独立计数；模型 / 任务 / 按报告类型花费占比饼图；区间总花费；事件时间线；存储分区与批量删除、缓存清理 |
 | 🤖 **LLM 原生工具** | 自然语言「查报告」（支持日报 / 周报 / 多天汇总，只读、脱敏、0 额外额度）；管理员「触发分析」（异步受理）；支持设置页一键开关工具总开关 |
@@ -141,8 +141,13 @@
 - 将当日日报或多天窗口最热话题画成**四格漫画 / 单幅海报**等 17 套风格：LLM 分镜 → 经 **麦麦绘图 (`drawpic`) 协作**出图 → 发群 + 存档 + 可选群相册；支持选择生成天数并在触发前预览窗口候选话题与分镜格数。
 - **风格轮换**（顺序 / 随机 / 洗牌）+ **多角色方案**（独立人设 / 场景 / 参考图）+ **每日随机角色**，均可在页面内直接开关。
 - **参考图管理**：支持上传（宿主压缩 4096）/ 重命名 / 灯箱放大 / 删除；分镜前先确认是否附带参考图，启用参考图时避免文字描述与参考图外貌冲突。
-- **幂等恢复**：请求键先落盘再提交；回执未知保留原键，「恢复进度」只读查证绝不换键重画；已存档未发送只补发。
+- **后台接续**：4K 原图任务超过前台等待时会转入后台，按原 `request_id` / `task_id` 只读查询远端任务。插件热重载或重启后会接续同一任务，不换键重画。完成后沿用既有解码、审核、存档和群发流程。
+- **远端确认与群发去重**：远端状态暂时未知时保留原任务记录并继续查证。群发前先记录发送占用，成功后再标记完成。4K 原图已发送但回执未知时进入 `send_unconfirmed`，后台不会自动补发，需要先核对群消息再人工重发。
+- **参考图与成品尺寸**：首张参考图超过 1536 边长时，上传前会生成等比缩小的输入副本，以控制 multipart 体积。缩小的是参考图输入，4K 回传保存的仍是远端生成的原图，验收链路中的成品为 `2160×3840` PNG。
 - 日报发送成功后可对联动群**自动追加漫画**；也可使用 `/漫画` 或 `/漫画 天数` 命令手动触发。
+
+> [!IMPORTANT]
+> **4K 原图回传是可选联动链路，不是所有绘图部署都会自动启用。** 它需要 [麦麦绘图联动 fork v2.3.7](https://github.com/NetaJuutilainen/maimai-drawpic-plugin/releases/tag/v2.3.7)，以及支持原图 URL 和原任务查询协议的**本机生图垫层**。只有当绘图响应明确标记 `comic_transfer: true` 时，本插件才会使用 4K 原图回传。未配置该协议时，原有绘图组合继续沿用既有的取图、存档和发送流程。
 
 漫画成品示例（服务器真实生成的漫画成品，点击图片可查看原图，其他风格示例后续增补）：
 

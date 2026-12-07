@@ -34,8 +34,13 @@ REQUEST_ID_RE = re.compile(r"[A-Za-z0-9_-]{8,80}")
 BOOK_CAP = 500
 BOOK_PROMPT_LIMIT = 8000
 # 账本里可恢复的状态：提交回执未知 / 仍在进行 / 远端待确认 / 已完成但取图或发送未走完
-RECOVERABLE_STATUSES = frozenset({"submitting", "unknown", "pending", "running", "unconfirmed", "completed"})
+RECOVERABLE_STATUSES = frozenset({"submitting", "unknown", "pending", "running", "waiting_image",
+                                  "unconfirmed", "completed"})
 TERMINAL_BOOK_STATUSES = frozenset({"completed", "failed", "rejected", "cancelled", "not_accepted"})
+COMIC_4K_PREFIX = "comic-4k-"
+COMIC_4K_WAIT_SECONDS = 600
+# 网关当前保留 6 小时，并计划把旧作业备份保留到 7 天；恢复窗口取两者上界。
+COMIC_4K_RECOVERY_MAX_AGE_SECONDS = 7 * 24 * 60 * 60
 
 # 风格文案对齐上游 AstrBot 原版（src/shared/comic_prompt_templates.json 的 14 套预设）：
 # art = 整页视觉/配色/分格/文字承载方式的美术指导（不含固定格数，格数由 storyboard_panels 决定）；
@@ -398,7 +403,7 @@ class DrawpicClient:
 
 
 def new_request_id() -> str:
-    return "comic-" + uuid.uuid4().hex
+    return COMIC_4K_PREFIX + uuid.uuid4().hex
 
 
 class ComicRequestBook:
@@ -464,10 +469,50 @@ class ComicRequestBook:
             entry = self._entries.get(request_id)
             if entry is None:
                 return
-            for key in ("task_id", "status", "sent", "error"):
+            if entry.get("sent") or entry.get("status") in {"sending", "send_unconfirmed"}:
+                return
+            for key in ("task_id", "status", "sent", "error", "comic_transfer"):
                 if key in fields:
                     entry[key] = fields[key]
             self._save()
+
+    def finish_send(self, request_id: str) -> None:
+        """成功投递的最终状态必须原子落盘，避免恢复任务覆盖成功或回执未明状态。"""
+        with self._lock:
+            entry = self._entries.get(request_id)
+            if entry is None or entry.get("status") != "sending":
+                return
+            entry["status"] = "completed"
+            entry["sent"] = True
+            entry["error"] = ""
+            self._save()
+
+    def fail_send(self, request_id: str, *, ambiguous: bool) -> None:
+        """发送回执失败时原子收尾；传输任务回执未明，普通任务沿用可人工重发状态。"""
+        with self._lock:
+            entry = self._entries.get(request_id)
+            if entry is None or entry.get("status") != "sending":
+                return
+            entry["status"] = "send_unconfirmed" if ambiguous else "completed"
+            entry["error"] = ("发送回执失败，图可能已实际送达" if ambiguous else "")
+            self._save()
+
+    def claim_send(self, request_id: str, *, manual: bool = False) -> bool:
+        """发送前原子抢占；自动路径不能再次抢占回执未明的记录。"""
+        with self._lock:
+            entry = self._entries.get(request_id)
+            if entry is None or entry.get("sent"):
+                return False
+            blocked = {"cancelled", "failed", "rejected", "not_accepted"}
+            if not manual:
+                blocked |= {"sending", "send_unconfirmed", "submitting", "unknown", "pending",
+                            "running", "waiting_image", "unconfirmed"}
+            if entry.get("status") in blocked:
+                return False
+            entry["status"] = "sending"
+            entry["error"] = ""
+            self._save()
+            return True
 
     def forget(self, request_id: str) -> bool:
         with self._lock:
@@ -498,6 +543,28 @@ class ComicRequestBook:
                     and (not day or entry.get("day") == day)]
             rows.sort(key=lambda entry: (str(entry.get("created_at") or ""), entry.get("seq") or 0),
                       reverse=True)
+            return rows
+
+    def background_recoverable(self, now: datetime | None = None) -> list[dict]:
+        """只返回仍可自动查证的传输请求；发送已抢占或回执未明的记录永不返回。"""
+        now = now or datetime.now()
+        with self._lock:
+            rows = []
+            for entry in self._entries.values():
+                request_id = str(entry.get("request_id") or "")
+                is_candidate = entry.get("comic_transfer") is True or request_id.startswith(COMIC_4K_PREFIX)
+                if not is_candidate or entry.get("sent"):
+                    continue
+                if entry.get("status") not in RECOVERABLE_STATUSES:
+                    continue
+                try:
+                    created_at = datetime.fromisoformat(str(entry.get("created_at") or ""))
+                except ValueError:
+                    continue
+                if (now - created_at).total_seconds() > COMIC_4K_RECOVERY_MAX_AGE_SECONDS:
+                    continue
+                rows.append(dict(entry))
+            rows.sort(key=lambda entry: (str(entry.get("created_at") or ""), entry.get("seq") or 0))
             return rows
 
 

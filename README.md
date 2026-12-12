@@ -10,7 +10,7 @@
 
   <!-- Badges -->
   <p>
-    <img src="https://img.shields.io/badge/Version-1.7.1-3d7bfb?style=flat-square&labelColor=1e293b" alt="Version 1.7.1">
+    <img src="https://img.shields.io/badge/Version-1.8.0-3d7bfb?style=flat-square&labelColor=1e293b" alt="Version 1.8.0">
     <img src="https://img.shields.io/badge/MaiBot-%3E%3D1.3.19-2f6bf0?style=flat-square&labelColor=1e293b" alt="MaiBot >= 1.3.19">
     <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-22c55e?style=flat-square&labelColor=1e293b" alt="License: MIT"></a>
     <img src="https://img.shields.io/github/stars/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis?label=Stars&color=eab308&style=flat-square&labelColor=1e293b" alt="Stars">
@@ -20,7 +20,7 @@
   <p>
     每天自动生成群聊图文日报：<b>高光话题</b> · <b>神人称号</b> · <b>金句宝藏瓶</b> · <b>聊天质量锐评</b><br/>
     支持 <b>多天汇总与定时周报</b>、<b>单日 / 多天漫画</b>、<b>WebUI 控制台</b>、<b>LLM 原生工具</b> 与 <b>自动上传 QQ 群相册</b><br/>
-    <sub>移植重构自 AstrBot 插件 <a href="https://github.com/SXP-Simon/astrbot_plugin_qq_group_daily_analysis">astrbot_plugin_qq_group_daily_analysis</a>（MIT）· 当前版本 <b>1.7.1</b></sub>
+    <sub>移植重构自 AstrBot 插件 <a href="https://github.com/SXP-Simon/astrbot_plugin_qq_group_daily_analysis">astrbot_plugin_qq_group_daily_analysis</a>（MIT）· 当前版本 <b>1.8.0</b></sub>
   </p>
 
   <!-- Quick Navigation -->
@@ -47,7 +47,7 @@
 |---|---|
 | 📊 **日报分析** | 话题 / 称号 / 金句 / 锐评四板块；人格标签 `sbti` / `mbti` / `acgti`；滚动 24h 统计（跨天、不依赖整日在线） |
 | 📅 **多天与周报** | 支持 `/日报 天数`、`/周报` 与定时周报（周报日自动替代定时日报、失败自动补日报）；存档优先 / 按天提炼 / 分层抽样三种策略自动逐级降级，缺天包容且独立存档不覆盖当日日报 |
-| 🎨 **日报输出** | 12 套主题本地渲染（断网、三档降级）；可选云端加速；可选 HTML 直发群文件；自动上传群相册 |
+| 🎨 **日报输出** | 13 套主题本地渲染（断网、三档降级）；可选云端加速；可选 HTML 直发群文件；自动上传群相册 |
 | 🎞️ **漫画生成** | 17 套风格 + 顺序 / 随机 / 洗牌轮换；支持 `/漫画 天数` 多天漫画（全窗口最热话题、格数跟随分镜设置）；多角色方案 + 每日随机角色；参考图管理与参考图优先裁决；经麦麦绘图 (`drawpic`) 协作；幂等恢复不重画；可选 4K 原图后台接续 |
 | 🖥️ **WebUI 控制台** | 报告库（日报 / 多天 / 周报生成与范围开销预览 / 筛选 / 重发 / 零 Token 重绘 / 删除 / 取消）；漫画廊（含多天生成与窗口话题预览）；统计与数据 |
 | 📈 **统计与 Token** | 48h / 7 / 14 / 30 天趋势（折线 / 堆叠柱 / 表格）；多天/周报独立计数；模型 / 任务 / 按报告类型花费占比饼图；区间总花费；事件时间线；存储分区与批量删除、缓存清理 |
@@ -57,7 +57,7 @@
 ---
 
 <a id="主题预览"></a>
-## 🎨 二、主题一览（12 套）
+## 🎨 二、主题一览（13 套）
 
 所有主题均包含完整四板块内容 + 24h 活跃度图 + Token 页脚，差异体现在配色、字体、排版与板块文案。  
 以下为真实渲染结果，**缩略图截取顶部区域，点击图片可查看 1000px 完整长图**：
@@ -78,8 +78,12 @@
 |:--:|:--:|:--:|
 |[![新艺术运动](https://cdn.jsdmirror.com/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/grid/art_nouveau.jpg)](https://cdn.jsdmirror.com/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/art_nouveau.jpg)|[![圣母在上](https://cdn.jsdmirror.com/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/grid/maria.jpg)](https://cdn.jsdmirror.com/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/maria.jpg)|[![鲸鱼女仆娘](https://cdn.jsdmirror.com/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/grid/deepseek_maid.jpg)](https://cdn.jsdmirror.com/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/deepseek_maid.jpg)|
 
+|**深夜潜航 · 鲸鱼娘**|||
+|:--:|:--:|:--:|
+|[![深夜潜航 · 鲸鱼娘](https://cdn.jsdmirror.com/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/grid/bluefish.jpg)](https://cdn.jsdmirror.com/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/bluefish.jpg)|<sub>本插件原创暗色主题<br/>深海玻璃拟态 · 3:2 全幅场景 + 守灯立绘</sub>|<sub>更多原创主题敬请期待</sub>|
+
 <details>
-<summary><b>📋 展开查看 12 套主题 key 与切换说明</b></summary>
+<summary><b>📋 展开查看 13 套主题 key 与切换说明</b></summary>
 
 | key | 名称 | 风格 |
 |---|---|---|
@@ -95,6 +99,7 @@
 | `art_nouveau` | 新艺术运动 | 羊皮纸 + 森林绿 × 复古金 · 穆夏 |
 | `maria` | 圣母在上 | 羊皮纸 + 古金墨绿酒红 · 学园茶会 |
 | `deepseek_maid` | 鲸鱼女仆娘 | 白底蓝紫渐变 · 女仆娘立绘 |
+| `bluefish` | 深夜潜航 · 鲸鱼娘 | 深海玻璃 · 3:2 全幅场景 + 守灯立绘 · 暗色原创 |
 
 **切换方式**：全局设置「默认日报主题」；分群设置「按群指定主题」（`群号=主题`）；或临时使用指令 `/日报 主题名`。深色主题下人格水印会自动切换混合模式。
 
@@ -155,9 +160,17 @@
 |:--:|:--:|:--:|
 | <a href="https://cdn.jsdmirror.com/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/comic-sample-4koma.jpg?v=2"><img src="https://cdn.jsdmirror.com/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/comic-sample-4koma.jpg?v=2" width="260" alt="四格漫画示例（真实成品）"></a> | <a href="https://cdn.jsdmirror.com/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/comic-sample-phantom-thief.jpg"><img src="https://cdn.jsdmirror.com/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/comic-sample-phantom-thief.jpg" width="260" alt="怪盗团预告信剪报示例（真实成品）"></a> | <a href="https://cdn.jsdmirror.com/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/comic-sample-alchemist-botanical.jpg"><img src="https://cdn.jsdmirror.com/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/comic-sample-alchemist-botanical.jpg" width="260" alt="炼金术士魔导植物志示例（真实成品）"></a> |
 
-| Q版萌系多格 | 日系四格（多角色） | 更多风格持续增补 |
+| Q版萌系多格 | 日系四格（多角色） | 水彩绘本多格 |
 |:--:|:--:|:--:|
-| <a href="https://cdn.jsdmirror.com/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/comic-sample-chibi.jpg"><img src="https://cdn.jsdmirror.com/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/comic-sample-chibi.jpg" width="260" alt="Q版萌系多格示例（真实成品）"></a> | <a href="https://cdn.jsdmirror.com/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/comic-sample-4koma-multi.jpg"><img src="https://cdn.jsdmirror.com/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/comic-sample-4koma-multi.jpg" width="260" alt="日系四格多角色示例（真实成品）"></a> | <sub>更多风格示例后续增补</sub> |
+| <a href="https://cdn.jsdmirror.com/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/comic-sample-chibi.jpg"><img src="https://cdn.jsdmirror.com/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/comic-sample-chibi.jpg" width="260" alt="Q版萌系多格示例（真实成品）"></a> | <a href="https://cdn.jsdmirror.com/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/comic-sample-4koma-multi.jpg"><img src="https://cdn.jsdmirror.com/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/comic-sample-4koma-multi.jpg" width="260" alt="日系四格多角色示例（真实成品）"></a> | <a href="https://cdn.jsdmirror.com/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/comic-sample-watercolor.jpg"><img src="https://cdn.jsdmirror.com/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/comic-sample-watercolor.jpg" width="260" alt="水彩绘本多格示例（真实成品）"></a> |
+
+| 像素RPG冒险日志 | 手账拍立得日记 | 美式黄金时代漫画 |
+|:--:|:--:|:--:|
+| <a href="https://cdn.jsdmirror.com/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/comic-sample-pixel-rpg.jpg"><img src="https://cdn.jsdmirror.com/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/comic-sample-pixel-rpg.jpg" width="260" alt="像素RPG冒险日志示例（真实成品）"></a> | <a href="https://cdn.jsdmirror.com/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/comic-sample-scrapbook.jpg"><img src="https://cdn.jsdmirror.com/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/comic-sample-scrapbook.jpg" width="260" alt="手账拍立得日记示例（真实成品）"></a> | <a href="https://cdn.jsdmirror.com/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/comic-sample-classic-comic.jpg"><img src="https://cdn.jsdmirror.com/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/comic-sample-classic-comic.jpg" width="260" alt="美式黄金时代漫画示例（真实成品）"></a> |
+
+| 蒸汽朋克发明家手稿 | 废土生存电台日志 | 更多风格持续增补 |
+|:--:|:--:|:--:|
+| <a href="https://cdn.jsdmirror.com/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/comic-sample-steampunk-blueprint.jpg"><img src="https://cdn.jsdmirror.com/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/comic-sample-steampunk-blueprint.jpg" width="260" alt="蒸汽朋克发明家手稿示例（真实成品）"></a> | <a href="https://cdn.jsdmirror.com/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/comic-sample-wasteland-radio.jpg"><img src="https://cdn.jsdmirror.com/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/comic-sample-wasteland-radio.jpg" width="260" alt="废土生存电台日志示例（真实成品）"></a> | <sub>更多风格示例后续增补</sub> |
 
 ### 3. 统计与数据
 
@@ -213,7 +226,7 @@
 |---|---|
 | 群白名单 / 命令管理员 | 每行一个群号 / QQ 号；留空 = 所有群 / 所有人 |
 | 每日日报开关 / 发送小时 / 分钟 / 定时日报群列表 | 定时生成时间与范围 |
-| 默认日报主题 / 按群指定主题 | 12 套皮肤；`群号=主题` 优先于默认 |
+| 默认日报主题 / 按群指定主题 | 13 套皮肤；`群号=主题` 优先于默认 |
 | 手动日报计入当天已发 | 开启后手动 `/日报` 当天定时不再重复发 |
 | 日报输出形态 | `image` 渲染成图（默认）/ `html` 直发群文件 |
 | 启用云端渲染 / 分辨率档位 | **默认关闭**；开启 = 把日报内容交给第三方 t2i，见「七、工作原理」 |
@@ -368,4 +381,4 @@ flowchart TD
 
 > [!NOTE]
 > 完整逐项第三方许可见 [`THIRD-PARTY-NOTICES.md`](https://cdn.jsdmirror.com/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/THIRD-PARTY-NOTICES.md)。  
-> 上游代码与 12 套模板：**MIT**；`deepseek_maid` 角色美术：**CC BY-NC-SA 4.0**（署名链：上善无形 / ZipZipPipe / StuGRua）；`atri` / `bluearchive` / `hatsunemiku` / `maria` 角色 IP 归原作者，本项目与上游一样属非商业同人使用。
+> 上游代码与 12 套移植模板：**MIT**；本仓原创 `bluefish` 模板代码：**MIT**；`deepseek_maid` 角色美术：**CC BY-NC-SA 4.0**（署名链：上善无形 / ZipZipPipe / StuGRua）；`bluefish` 鲸鱼娘同人插画素材沿用非商业同人使用约定；`atri` / `bluearchive` / `hatsunemiku` / `maria` 角色 IP 归原作者，本项目与上游一样属非商业同人使用。

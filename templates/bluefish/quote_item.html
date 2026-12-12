@@ -1,0 +1,31 @@
+{% set q_stickers = [
+    t2i_bluefish_assets_mirror ~ '/kit_a/05_sleep.webp',
+    t2i_bluefish_assets_mirror ~ '/kit_a/06_surprise.webp',
+    t2i_bluefish_assets_mirror ~ '/kit_a/07_puzzled.webp',
+    t2i_bluefish_assets_mirror ~ '/kit_a/09_snack.webp',
+    t2i_bluefish_assets_mirror ~ '/kit_a/12_peek.webp',
+    t2i_bluefish_assets_mirror ~ '/kit_a/11_bubbles.webp'
+] %}
+{% for quote in quotes %}
+{% set av = quote.avatar_url or quote.avatar_data %}
+<div class="q-item{% if loop.index0 % 2 == 1 %} is-right{% endif %}">
+    <div class="q-row">
+        {% if av %}
+        <img class="q-avatar-img" src="{{ av }}" alt="">
+        {% else %}
+        <div class="q-avatar">{{ (quote.sender or '?')[:1] }}</div>
+        {% endif %}
+        <div class="q-bubble-col">
+            <span class="q-name">{{ quote.sender }}</span>
+            <div class="q-bubble"><p class="q-main">{{ quote.content }}</p></div>
+        </div>
+        <img class="q-sticker" src="{{ q_stickers[loop.index0 % (q_stickers|length)] }}" alt="">
+    </div>
+    {% if quote.reason %}
+    <div class="q-note">
+        <img src="{{ t2i_bluefish_assets_mirror }}/icons/08_quote_bubbles.svg" alt="">
+        <span>锐评：{{ quote.reason | safe }}</span>
+    </div>
+    {% endif %}
+</div>
+{% endfor %}

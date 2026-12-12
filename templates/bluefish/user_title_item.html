@@ -1,0 +1,23 @@
+{% set tb_classes = ['tb1', 'tb2', 'tb3', 'tb4'] %}
+{% for title in titles %}
+{% set av = title.avatar_data or title.avatar_url %}
+{% set p_label = title.profile_display or title.mbti %}
+<article class="tt-card clean-panel">
+    {% if av %}
+    <img class="tt-avatar-img" src="{{ av }}" alt="">
+    {% else %}
+    <div class="tt-avatar">{{ (title.name or '?')[:1] }}</div>
+    {% endif %}
+    <div class="tt-main">
+        <div class="tt-top">
+            <span class="tt-name">{{ title.name }}</span>
+            <span class="tt-badge {{ tb_classes[loop.index0 % 4] }}">{{ title.title }}</span>
+            {% if p_label %}<span class="tt-profile">{{ p_label }}</span>{% endif %}
+        </div>
+        <p class="tt-reason">{{ title.reason }}</p>
+    </div>
+    {% if title.profile_image %}
+    <img src="{{ title.profile_image }}" alt="" style="position: absolute; right: 10px; bottom: 6px; width: 32%; max-height: 76%; object-fit: {{ title.profile_image_size_mode or 'contain' }}; opacity: {{ title.profile_image_opacity or 0.14 }}; pointer-events: none; z-index: 0;">
+    {% endif %}
+</article>
+{% endfor %}

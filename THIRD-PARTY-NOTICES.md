@@ -38,7 +38,7 @@
 - 以及**生成报告中出现的角色部分**
 
 **这意味着**：使用本套主题生成的报告图片，其角色部分是 CC BY-NC-SA 4.0 内容，
-不得用于商业用途，且再分发时须以相同许可共享。若你需要完全无约束的产出，请改用其余 11 套主题。
+不得用于商业用途，且再分发时须以相同许可共享。若你需要完全无约束的产出，请改用不含第三方角色形象的主题。
 
 原说明见 [`assets/deepseek_maid/SOURCE-NOTICE.md`](assets/deepseek_maid/SOURCE-NOTICE.md)。
 
@@ -101,10 +101,15 @@
 
 `assets/previews/*.jpg` 是本项目用**自身渲染管线**、以自身模板对固定样例数据实时渲染生成，
 不是从上游仓库复制的图片，本项目对其享有权利（其中 `deepseek_maid.jpg` 含角色部分，
-仍受上文 CC BY-NC-SA 4.0 约束；`maria.jpg`、`atri.jpg`、`bluearchive.jpg`、`hatsunemiku.jpg`
+仍受上文 CC BY-NC-SA 4.0 约束；`bluefish.jpg` 含本仓原创深海主题同人插画，角色设定概念致敬鲸鱼娘社区同人，仅作非商业用途；`maria.jpg`、`atri.jpg`、`bluearchive.jpg`、`hatsunemiku.jpg`
 含上文所述第三方角色形象）。
+
+## 七、本仓原创主题 `bluefish`（深夜潜航 · 鲸鱼娘）
+
+- 模板代码与样式（`templates/bluefish/*.html`）及矢量图标（`assets/bluefish/icons/*.svg`）为本项目原创，适用 **MIT** 许可。
+- `assets/bluefish/` 下的角色插画与深海场景为本项目定制绘制的鲸鱼娘同人衍生美术，角色形象概念致敬 [上善无形](https://www.bilibili.com/opus/1231977657712771073) 与 [ZipZipPipe](https://www.pixiv.net/users/18604994) 的社区同人设定，遵循**非商业性使用与相同方式共享**原则（CC BY-NC-SA 4.0）。
 
 ---
 
 *本文件的权威版本随仓库更新；如与上游 `SOURCE-NOTICE` 等文件存在差异，以上游原始声明为准。*
-*最后更新：2026-10-27*
+*最后更新：2026-12-12*

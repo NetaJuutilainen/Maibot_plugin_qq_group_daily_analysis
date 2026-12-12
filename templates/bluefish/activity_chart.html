@@ -1,0 +1,28 @@
+{% set ns = namespace(max_c=-1, peak_h=0, min_c=999999999, min_h=0) %}
+{% for hd in chart_data %}
+    {% set c = hd.count | int %}
+    {% if c > ns.max_c %}{% set ns.max_c = c %}{% set ns.peak_h = hd.hour %}{% endif %}
+    {% if c < ns.min_c %}{% set ns.min_c = c %}{% set ns.min_h = hd.hour %}{% endif %}
+{% endfor %}
+<div class="tide-box clean-panel">
+    <div class="tide-bars">
+        {% for hd in chart_data %}
+        {% set c = hd.count | int %}
+        {% set is_peak = (hd.hour == ns.peak_h and ns.max_c > 0) %}
+        {% set pct = [6, (hd.percentage | int)] | max %}
+        {% set show_val = is_peak or (ns.max_c > 0 and c >= (ns.max_c * 0.55)) %}
+        <div class="tide-col{% if is_peak %} is-peak{% endif %}">
+            <div class="tide-bar-wrap">
+                {% if show_val %}<span class="bar-val">{{ c }}</span>{% endif %}
+                <div class="bar-fill" style="height:{{ pct }}%;"></div>
+            </div>
+            <span class="bar-hr">{{ '%02d' | format(hd.hour | int) }}</span>
+        </div>
+        {% endfor %}
+    </div>
+    <div class="tide-foot">
+        <span>峰值 <b>{{ ns.max_c if ns.max_c >= 0 else 0 }} 条</b> · 出现在 {{ '%02d' | format(ns.peak_h | int) }}:00</span>
+        <span>谷值 {{ ns.min_c if ns.min_c < 999999999 else 0 }} 条 · {{ '%02d' | format(ns.min_h | int) }}:00 前后最安静</span>
+        <span>24H 聊天节律采样</span>
+    </div>
+</div>

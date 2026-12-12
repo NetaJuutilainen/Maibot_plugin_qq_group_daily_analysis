@@ -1,0 +1,32 @@
+{% set stickers = [
+    t2i_bluefish_assets_mirror ~ '/kit_a/10_angry.webp',
+    t2i_bluefish_assets_mirror ~ '/kit_a/11_bubbles.webp',
+    t2i_bluefish_assets_mirror ~ '/kit_a/06_surprise.webp',
+    t2i_bluefish_assets_mirror ~ '/kit_a/09_snack.webp',
+    t2i_bluefish_assets_mirror ~ '/kit_a/12_peek.webp',
+    t2i_bluefish_assets_mirror ~ '/kit_a/07_puzzled.webp'
+] %}
+{% set ranks = [
+    t2i_bluefish_assets_mirror ~ '/icons/09_rank_01.svg',
+    t2i_bluefish_assets_mirror ~ '/icons/10_rank_02.svg',
+    t2i_bluefish_assets_mirror ~ '/icons/11_rank_03.svg'
+] %}
+{% for topic in topics %}
+{% set idx = topic.index | int %}
+<article class="t-card clean-panel{% if loop.first %} is-first{% endif %}">
+    <div class="t-head">
+        <div class="rank-badge">
+            <img src="{{ ranks[loop.index0 % (ranks|length)] }}" alt="">
+            <span>{{ '%02d' | format(idx) }}</span>
+        </div>
+        <h3 class="t-name">{{ topic.topic.topic }}</h3>
+    </div>
+    <div class="t-meta">
+        {% if topic.topic.count is defined and topic.topic.count %}{{ topic.topic.count }} 次提及 · {% endif %}参与群友：{{ topic.contributors }}
+    </div>
+    {% if topic.detail %}
+    <div class="t-detail">{{ topic.detail | safe }}</div>
+    {% endif %}
+    <img class="t-sticker" src="{{ stickers[loop.index0 % (stickers|length)] }}" alt="">
+</article>
+{% endfor %}

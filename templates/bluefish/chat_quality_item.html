@@ -1,0 +1,21 @@
+<div class="obs-summary-box clean-panel">
+    <div class="obs-head">
+        <h3 class="obs-title">{{ title }}</h3>
+        {% if subtitle %}<span class="obs-sub">{{ subtitle }}</span>{% endif %}
+    </div>
+    {% if summary %}<p class="obs-summary">{{ summary }}</p>{% endif %}
+</div>
+{% if dimensions %}
+<div class="dim-grid">
+    {% for dim in dimensions %}
+    <div class="dim-card clean-panel">
+        <div class="dim-top">
+            <span class="dz-name">{{ dim.name }}</span>
+            <span class="dz-pct">{{ dim.percentage }}%</span>
+        </div>
+        <div class="dim-track"><div class="dim-fill" style="width:{{ dim.percentage }}%;"></div></div>
+        {% if dim.comment %}<p class="dim-desc">{{ dim.comment }}</p>{% endif %}
+    </div>
+    {% endfor %}
+</div>
+{% endif %}

@@ -1,0 +1,1707 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1080, initial-scale=1.0">
+<title>大肥鱼的深夜潜航日报 · {{ current_date }}</title>
+<style>
+:root {
+    --txt:       #EAF2FF;
+    --txt-sub:   #A8BDD9;
+    --txt-dim:   #7E96B6;
+    --glass-bg:  linear-gradient(165deg, rgba(16, 30, 56, 0.86) 0%, rgba(9, 17, 34, 0.92) 100%);
+    --glass-bd:  rgba(148, 197, 255, 0.22);
+    --panel-bg:  rgba(8, 16, 32, 0.72);
+    --panel-bd:  rgba(148, 197, 255, 0.20);
+    --r-card:    22px;
+    --r-sub:     16px;
+    --gut-l:     96px;
+    --gut-r:     26px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+    background: #07101F;
+    width: 1080px;
+    font-family: 'LXGW WenKai', 'Microsoft YaHei', sans-serif;
+    color: var(--txt);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+}
+
+.page {
+    position: relative;
+    isolation: isolate;
+    width: 1080px;
+    overflow: hidden;
+    padding: 24px var(--gut-r) 42px var(--gut-l);
+    background-color: #07101F;
+    background-image: url('{{ t2i_bluefish_assets_mirror }}/bg_main.webp');
+    background-size: 100% 100%;
+    background-position: center top;
+    background-repeat: no-repeat;
+}
+
+.page::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background:
+        radial-gradient(900px 520px at 78% 6%, rgba(56, 189, 248, 0.10), transparent 70%),
+        radial-gradient(760px 620px at 82% 94%, rgba(245, 176, 90, 0.12), transparent 70%),
+        linear-gradient(180deg,
+            rgba(7, 15, 30, 0.44) 0%,
+            rgba(7, 14, 28, 0.56) 45%,
+            rgba(5, 10, 22, 0.68) 100%);
+}
+
+.page > *:not(.depth-rail) {
+    position: relative;
+    z-index: 2;
+}
+
+/* ---- 左侧动态深度标尺 ---- */
+.depth-rail {
+    position: absolute;
+    left: 20px;
+    top: 28px;
+    bottom: 36px;
+    width: 64px;
+    z-index: 3;
+    pointer-events: none;
+}
+
+.depth-rail .rail-line {
+    position: absolute;
+    left: 29px;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    border-radius: 2px;
+    background: linear-gradient(180deg,
+        rgba(226, 242, 255, 0.48) 0%,
+        rgba(56, 189, 248, 0.40) 18%,
+        rgba(255, 143, 171, 0.36) 35%,
+        rgba(246, 201, 120, 0.36) 52%,
+        rgba(192, 132, 252, 0.36) 68%,
+        rgba(96, 165, 250, 0.38) 84%,
+        rgba(245, 176, 90, 0.65) 100%);
+}
+
+.rail-stop {
+    position: absolute;
+    left: 0;
+    width: 64px;
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+}
+
+.rail-dot {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: #0A1529;
+    border: 2px solid var(--stop-color, #7FE7D0);
+    box-shadow: 0 0 12px var(--stop-color, #7FE7D0);
+}
+
+.rail-stop.is-deepest .rail-dot {
+    width: 13px;
+    height: 13px;
+    background: #F5B05A;
+    box-shadow: 0 0 16px rgba(245, 176, 90, 0.9);
+}
+
+.rail-label {
+    font-size: 11px;
+    line-height: 1.25;
+    padding: 2px 6px;
+    border-radius: 8px;
+    background: rgba(7, 15, 30, 0.84);
+    border: 1px solid rgba(148, 197, 255, 0.16);
+    color: var(--stop-color, #9FB8D8);
+    white-space: nowrap;
+    text-align: center;
+    letter-spacing: 0.02em;
+}
+
+/* ---- 通用典藏玻璃卡 ---- */
+.glass-card {
+    position: relative;
+    border-radius: var(--r-card);
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-bd);
+    box-shadow:
+        0 18px 42px rgba(2, 8, 20, 0.46),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    overflow: hidden;
+}
+
+.sonar-ticks::before,
+.sonar-ticks::after {
+    content: "";
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    pointer-events: none;
+    z-index: 5;
+    border-color: rgba(127, 231, 208, 0.34);
+    border-style: solid;
+}
+.sonar-ticks::before {
+    top: 10px; left: 10px;
+    border-width: 1.5px 0 0 1.5px;
+    border-top-left-radius: 6px;
+}
+.sonar-ticks::after {
+    bottom: 10px; right: 10px;
+    border-width: 0 1.5px 1.5px 0;
+    border-bottom-right-radius: 6px;
+}
+
+/* ---- 页头 Hero ---- */
+.hero {
+    height: 368px;
+    padding: 36px 40px 32px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    background-color: #0D1B35;
+    background-image: url('{{ t2i_bluefish_assets_mirror }}/kit_b/B_01_library.webp');
+    background-size: cover;
+    background-position: center 42%;
+    margin-bottom: 16px;
+}
+
+.hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background:
+        linear-gradient(90deg,
+            rgba(7, 15, 31, 0.90) 0%,
+            rgba(7, 15, 31, 0.72) 48%,
+            rgba(7, 15, 31, 0.22) 72%,
+            rgba(7, 15, 31, 0.04) 100%),
+        linear-gradient(180deg,
+            rgba(7, 15, 31, 0.18) 0%,
+            rgba(7, 15, 31, 0.0) 40%,
+            rgba(7, 15, 31, 0.56) 100%);
+}
+
+.hero-inner {
+    position: relative;
+    z-index: 2;
+    max-width: 540px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.hero-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    align-self: flex-start;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: rgba(11, 22, 44, 0.74);
+    border: 1px solid rgba(127, 231, 208, 0.34);
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    color: #9EEFE0;
+    white-space: nowrap;
+}
+
+.hero-eyebrow img {
+    width: 15px;
+    height: 15px;
+}
+
+.hero-title {
+    font-size: 40px;
+    line-height: 1.18;
+    font-weight: 700;
+    color: #F4F8FF;
+    filter: drop-shadow(0 3px 12px rgba(4, 10, 22, 0.88));
+    letter-spacing: 0.02em;
+}
+
+.hero-title .hl {
+    background: linear-gradient(90deg, #E2F4FF 0%, #8AE7D8 65%, #F5C37A 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.hero-meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 10px;
+}
+
+.hero-meta-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 11px;
+    border-radius: 10px;
+    background: rgba(9, 18, 36, 0.78);
+    border: 1px solid rgba(148, 197, 255, 0.22);
+    font-size: 12.5px;
+    white-space: nowrap;
+}
+
+.hero-meta-chip i {
+    font-style: normal;
+    color: #93ACC9;
+}
+
+.hero-meta-chip b {
+    font-weight: 600;
+    color: #EAF3FF;
+}
+
+.hero-bottom-note {
+    position: relative;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    align-self: flex-start;
+    padding: 7px 14px;
+    border-radius: 12px;
+    background: rgba(8, 16, 33, 0.74);
+    border: 1px solid rgba(245, 176, 90, 0.28);
+    font-size: 12.5px;
+    color: #DCE8F7;
+}
+
+.hero-bottom-note .pulse-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #F5B05A;
+    box-shadow: 0 0 10px #F5B05A;
+}
+
+/* ---- 双联高光半身立绘卡 ---- */
+.spotlight-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 16px;
+}
+
+.spot-card {
+    position: relative;
+    min-height: 220px;
+    padding: 22px 218px 20px 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.spot-card.spot-left {
+    background:
+        radial-gradient(280px 210px at 84% 62%, rgba(56, 189, 248, 0.18), transparent 72%),
+        var(--glass-bg);
+    border-color: rgba(103, 232, 249, 0.26);
+}
+
+.spot-card.spot-right {
+    background:
+        radial-gradient(280px 210px at 84% 62%, rgba(245, 176, 90, 0.18), transparent 72%),
+        var(--glass-bg);
+    border-color: rgba(245, 176, 90, 0.26);
+}
+
+.spot-kicker {
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    color: #7FE7D0;
+    white-space: nowrap;
+}
+
+.spot-right .spot-kicker {
+    color: #F6C978;
+}
+
+.spot-title {
+    font-size: 20px;
+    font-weight: 700;
+    color: #F2F7FF;
+    line-height: 1.25;
+}
+
+.spot-body {
+    font-size: 13.5px;
+    line-height: 1.6;
+    color: #CBD9EE;
+}
+
+.spot-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.spot-pill {
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    color: #9EEFE0;
+    background: rgba(56, 189, 248, 0.12);
+    border: 1px solid rgba(127, 231, 208, 0.28);
+    white-space: nowrap;
+}
+
+.spot-peak-time {
+    font-size: 32px;
+    line-height: 1.15;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    background: linear-gradient(90deg, #FFE4B5 0%, #F5B05A 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.spot-metric {
+    font-size: 12.5px;
+    color: #F8D89E;
+}
+
+.spot-hero-img {
+    position: absolute;
+    right: 4px;
+    bottom: 0;
+    height: 214px;
+    width: auto;
+    max-width: 214px;
+    object-fit: contain;
+    object-position: center bottom;
+    pointer-events: none;
+    filter: drop-shadow(0 10px 20px rgba(3, 8, 20, 0.50));
+}
+
+/* ---- 四格声呐统计条 + 三联潜航影像 ---- */
+.stat-strip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin-bottom: 16px;
+}
+
+.stat-tile {
+    position: relative;
+    padding: 15px 18px 14px;
+    border-radius: var(--r-sub);
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-bd);
+    box-shadow: 0 10px 24px rgba(2, 8, 20, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    overflow: hidden;
+}
+
+.stat-tile::before {
+    content: "";
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    top: 0;
+    height: 2.5px;
+    border-radius: 0 0 3px 3px;
+    background: var(--st-acc, #38BDF8);
+    box-shadow: 0 0 10px var(--st-acc, #38BDF8);
+}
+
+.stat-tile .v {
+    font-size: 27px;
+    line-height: 1.15;
+    font-weight: 700;
+    color: #F2F7FF;
+    font-variant-numeric: tabular-nums;
+}
+
+.stat-tile .k {
+    margin-top: 4px;
+    font-size: 12.5px;
+    color: #A0B6D4;
+}
+
+.frames {
+    padding: 16px 20px 18px;
+    margin-bottom: 14px;
+}
+
+.frames-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+}
+
+.fh-k {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    color: #B7CCE8;
+}
+
+.fh-k img {
+    width: 17px;
+    height: 17px;
+}
+
+.fh-sub {
+    font-size: 11.5px;
+    color: #89A2C4;
+    letter-spacing: 0.06em;
+}
+
+.frames-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+}
+
+.shot {
+    border-radius: 14px;
+    background: rgba(8, 16, 32, 0.72);
+    border: 1px solid rgba(148, 197, 255, 0.16);
+    overflow: hidden;
+}
+
+.shot img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 8 / 3;
+    object-fit: cover;
+}
+
+.shot figcaption {
+    padding: 9px 12px 10px;
+}
+
+.shot-top {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+}
+
+.shot .sn {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #7FE7D0;
+}
+
+.shot .sc {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: #EDF4FF;
+}
+
+.shot .se {
+    font-size: 10.5px;
+    color: #829BB8;
+    letter-spacing: 0.05em;
+}
+
+.shot .st {
+    margin-top: 3px;
+    font-size: 12px;
+    line-height: 1.45;
+    color: #A6BCD8;
+}
+
+.ocean-strip {
+    height: 66px;
+    margin: 2px 0 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+}
+
+.ocean-strip img {
+    width: 100%;
+    height: 66px;
+    object-fit: contain;
+    opacity: 0.72;
+}
+
+/* ---- 六大深度区块：3:2 全宽场景 + 160px 羽化溶图 + 柔焦水下倒影 ---- */
+.zone {
+    margin-bottom: 18px;
+}
+
+.zone-card {
+    border-color: color-mix(in srgb, var(--z-acc) 36%, rgba(148, 197, 255, 0.18));
+    background: linear-gradient(180deg, rgba(10, 19, 36, 0.96) 0%, rgba(7, 14, 28, 0.98) 100%);
+}
+
+.zone-scene-wrap {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+    background: #070F1E;
+}
+
+.zone-scene-ambient {
+    position: absolute;
+    left: -14px;
+    right: -14px;
+    top: 300px;
+    bottom: -14px;
+    width: calc(100% + 28px);
+    height: calc(100% - 286px);
+    object-fit: cover;
+    object-position: center bottom;
+    transform: scaleY(-1);
+    filter: blur(8px) brightness(0.76) saturate(1.02);
+    opacity: 0.88;
+    -webkit-mask-image: linear-gradient(180deg, transparent 0%, rgba(0,0,0,0.92) 22%, rgba(0,0,0,0.72) 72%, rgba(0,0,0,0.46) 100%);
+    mask-image: linear-gradient(180deg, transparent 0%, rgba(0,0,0,0.92) 22%, rgba(0,0,0,0.72) 72%, rgba(0,0,0,0.46) 100%);
+}
+
+.zone-scene {
+    position: absolute;
+    top: var(--sc-top, 0px);
+    left: 0;
+    width: 100%;
+    height: auto;
+    display: block;
+    z-index: 1;
+    opacity: 0.94;
+    -webkit-mask-image: linear-gradient(180deg,
+        #000 0%,
+        #000 73%,
+        rgba(0,0,0,0.70) 84%,
+        rgba(0,0,0,0.26) 93%,
+        transparent 100%);
+    mask-image: linear-gradient(180deg,
+        #000 0%,
+        #000 73%,
+        rgba(0,0,0,0.70) 84%,
+        rgba(0,0,0,0.26) 93%,
+        transparent 100%);
+}
+
+.zone-veil {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background:
+        linear-gradient(90deg,
+            rgba(7, 15, 30, 0.64) 0%,
+            rgba(7, 15, 30, 0.32) 36%,
+            rgba(7, 15, 30, 0.04) 58%,
+            rgba(7, 15, 30, 0.00) 100%),
+        linear-gradient(180deg,
+            rgba(7, 15, 30, 0.08) 0%,
+            rgba(7, 15, 30, 0.00) 32%,
+            rgba(7, 15, 30, 0.00) 205px,
+            rgba(7, 15, 30, 0.26) 280px,
+            rgba(7, 15, 30, 0.36) 100%);
+}
+
+.zone-head {
+    position: relative;
+    z-index: 2;
+    height: var(--head-h, 212px);
+    padding: 24px 26px 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    max-width: 470px;
+}
+
+.zone-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    align-self: flex-start;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: rgba(8, 17, 34, 0.78);
+    border: 1px solid color-mix(in srgb, var(--z-acc) 48%, transparent);
+    font-size: 12px;
+    color: #E4F0FF;
+    white-space: nowrap;
+}
+
+.zone-badge .decor-ic {
+    width: 22px;
+    height: 22px;
+    object-fit: contain;
+}
+
+.zone-badge .depth-num {
+    font-weight: 700;
+    color: var(--z-acc);
+}
+
+.zone-title-block {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.zone-title-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.zone-icon-ring {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(8, 18, 36, 0.82);
+    border: 1px solid color-mix(in srgb, var(--z-acc) 52%, transparent);
+    box-shadow: 0 0 18px var(--z-glow);
+    flex-shrink: 0;
+}
+
+.zone-icon-ring img {
+    width: 28px;
+    height: 28px;
+}
+
+.zone-title-text {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.z-name {
+    font-size: 28px;
+    line-height: 1.15;
+    font-weight: 700;
+    color: #F6FAFF;
+    text-shadow: 0 2px 14px rgba(4, 10, 22, 0.90);
+}
+
+.z-en-sub {
+    font-size: 11.5px;
+    letter-spacing: 0.14em;
+    color: var(--z-acc2);
+    text-shadow: 0 1px 10px rgba(4, 10, 22, 0.88);
+}
+
+.z-tagline {
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: #C7DBF2;
+    max-width: 360px;
+    text-shadow: 0 1px 10px rgba(4, 10, 22, 0.92);
+}
+
+.zone-body {
+    position: relative;
+    z-index: 2;
+    padding: 4px 24px 24px;
+}
+
+.clean-panel {
+    background: var(--panel-bg);
+    box-shadow: 0 10px 26px rgba(2, 7, 18, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.11);
+}
+
+/* 暗色主题下提及胶囊适配 */
+.t-detail span[style*="inline-flex"],
+.q-note span[style*="inline-flex"] {
+    background: rgba(127, 231, 208, 0.14) !important;
+    border-color: rgba(127, 231, 208, 0.34) !important;
+    color: #EAF4FF !important;
+}
+
+/* 空状态兜底 */
+.zone-body li.item,
+.zone-body .quote-wrapper {
+    list-style: none;
+    grid-column: 1 / -1;
+    padding: 16px 20px;
+    border-radius: var(--r-sub);
+    background: var(--panel-bg);
+    border: 1px solid var(--panel-bd);
+    color: #B4C8E3;
+    font-size: 13.5px;
+}
+
+/* ---- 聊天潮汐 ---- */
+.tide-box {
+    padding: 18px 20px 14px;
+    border-radius: var(--r-sub);
+    border: 1px solid rgba(56, 189, 248, 0.26);
+}
+
+.tide-bars {
+    height: 176px;
+    display: grid;
+    grid-template-columns: repeat(24, 1fr);
+    gap: 6px;
+    align-items: end;
+    padding-top: 24px;
+}
+
+.tide-col {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+}
+
+.tide-bar-wrap {
+    width: 100%;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
+}
+
+.bar-val {
+    font-size: 10.5px;
+    color: #B4CEF0;
+    margin-bottom: 4px;
+    white-space: nowrap;
+}
+
+.tide-col.is-peak .bar-val {
+    color: #FFD18A;
+    font-weight: 700;
+}
+
+.bar-fill {
+    width: 100%;
+    min-height: 6px;
+    border-radius: 6px 6px 3px 3px;
+    background: linear-gradient(180deg, #7FE7D0 0%, #38BDF8 55%, rgba(56, 189, 248, 0.38) 100%);
+    box-shadow: 0 0 10px rgba(56, 189, 248, 0.24);
+}
+
+.tide-col.is-peak .bar-fill {
+    background: linear-gradient(180deg, #FFE4B5 0%, #F5B05A 100%);
+    box-shadow: 0 0 14px rgba(245, 176, 90, 0.48);
+}
+
+.bar-hr {
+    font-size: 10.5px;
+    color: #93ACC9;
+    font-variant-numeric: tabular-nums;
+}
+
+.tide-col.is-peak .bar-hr {
+    color: #FFD18A;
+    font-weight: 700;
+}
+
+.tide-foot {
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px dashed rgba(148, 197, 255, 0.18);
+    display: flex;
+    justify-content: space-between;
+    font-size: 12.5px;
+    color: #B4C8E3;
+}
+
+.tide-foot b {
+    color: #7FE7D0;
+    font-weight: 600;
+}
+
+/* ---- 话题榜 ---- */
+.topic-grid {
+    display: grid;
+    grid-template-columns: 1.12fr 0.88fr;
+    gap: 14px;
+}
+
+.t-card {
+    position: relative;
+    padding: 18px 104px 18px 20px;
+    border-radius: var(--r-sub);
+    border: 1px solid rgba(255, 143, 171, 0.24);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.t-card.is-first {
+    grid-column: 1 / -1;
+    padding: 20px 132px 20px 22px;
+    background: linear-gradient(135deg, rgba(28, 20, 44, 0.78) 0%, rgba(8, 16, 32, 0.76) 100%);
+    border-color: rgba(245, 176, 90, 0.34);
+}
+
+.t-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.rank-badge {
+    position: relative;
+    width: 44px;
+    height: 48px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.rank-badge img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.rank-badge span {
+    position: relative;
+    z-index: 2;
+    font-size: 14px;
+    font-weight: 700;
+    color: #FFFFFF;
+    margin-top: -2px;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+}
+
+.t-name {
+    font-size: 18px;
+    font-weight: 700;
+    color: #F4F8FF;
+    line-height: 1.3;
+}
+
+.t-card.is-first .t-name {
+    font-size: 20px;
+}
+
+.t-meta {
+    font-size: 12px;
+    color: #FFB8CE;
+}
+
+.t-detail {
+    font-size: 13.5px;
+    line-height: 1.65;
+    color: #D2E1F4;
+}
+
+.t-sticker {
+    position: absolute;
+    right: 12px;
+    bottom: 10px;
+    width: 78px;
+    height: 78px;
+    object-fit: contain;
+    pointer-events: none;
+    filter: drop-shadow(0 6px 12px rgba(2, 6, 16, 0.55));
+}
+
+.t-card.is-first .t-sticker {
+    width: 104px;
+    height: 104px;
+    right: 16px;
+    bottom: 12px;
+}
+
+/* ---- 称号渔获 ---- */
+.title-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.tt-card {
+    position: relative;
+    overflow: hidden;
+    padding: 15px 18px;
+    border-radius: var(--r-sub);
+    border: 1px solid rgba(246, 201, 120, 0.24);
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+}
+
+.tt-avatar,
+.tt-avatar-img {
+    position: relative;
+    z-index: 1;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    border: 1.5px solid rgba(246, 201, 120, 0.52);
+    box-shadow: 0 0 12px rgba(246, 201, 120, 0.18);
+}
+
+.tt-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    font-weight: 700;
+    color: #F4F8FF;
+    background: linear-gradient(135deg, rgba(56, 189, 248, 0.30), rgba(246, 201, 120, 0.28));
+}
+
+.tt-avatar-img {
+    object-fit: cover;
+    display: block;
+}
+
+.tt-main {
+    position: relative;
+    z-index: 1;
+    flex: 1;
+    min-width: 0;
+}
+
+.tt-top {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-bottom: 6px;
+}
+
+.tt-name {
+    font-size: 15.5px;
+    font-weight: 700;
+    color: #F4F8FF;
+}
+
+.tt-badge {
+    padding: 2px 10px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.tt-badge.tb1 { color: #FFE4A3; background: rgba(246, 201, 120, 0.16); border: 1px solid rgba(246, 201, 120, 0.46); }
+.tt-badge.tb2 { color: #FFB8CE; background: rgba(255, 143, 171, 0.16); border: 1px solid rgba(255, 143, 171, 0.44); }
+.tt-badge.tb3 { color: #9EEFE0; background: rgba(127, 231, 208, 0.16); border: 1px solid rgba(127, 231, 208, 0.44); }
+.tt-badge.tb4 { color: #D8B4FE; background: rgba(192, 132, 252, 0.16); border: 1px solid rgba(192, 132, 252, 0.44); }
+
+.tt-profile {
+    padding: 1px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    color: #9FB9DC;
+    background: rgba(148, 197, 255, 0.10);
+    border: 1px solid rgba(148, 197, 255, 0.22);
+    white-space: nowrap;
+}
+
+.tt-reason {
+    font-size: 13px;
+    line-height: 1.55;
+    color: #C7D7EE;
+}
+
+/* ---- 金句泡泡 ---- */
+.quote-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.q-item {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.q-item.is-right {
+    align-items: flex-end;
+}
+
+.q-row {
+    display: flex;
+    align-items: flex-end;
+    gap: 12px;
+    max-width: 92%;
+}
+
+.q-item.is-right .q-row {
+    flex-direction: row-reverse;
+}
+
+.q-avatar,
+.q-avatar-img {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    border: 1.5px solid rgba(192, 132, 252, 0.50);
+}
+
+.q-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 700;
+    color: #F4F8FF;
+    background: linear-gradient(135deg, rgba(192, 132, 252, 0.34), rgba(103, 232, 249, 0.26));
+}
+
+.q-avatar-img {
+    object-fit: cover;
+    display: block;
+}
+
+.q-bubble-col {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.q-item.is-right .q-bubble-col {
+    align-items: flex-end;
+}
+
+.q-name {
+    font-size: 12px;
+    color: #C6D8F2;
+    padding: 2px 8px;
+    border-radius: 8px;
+    background: rgba(8, 16, 32, 0.72);
+    align-self: flex-start;
+}
+
+.q-item.is-right .q-name {
+    align-self: flex-end;
+}
+
+.q-bubble {
+    padding: 13px 18px;
+    border-radius: 6px 20px 20px 20px;
+    background: linear-gradient(155deg, rgba(16, 28, 54, 0.84), rgba(10, 18, 38, 0.88));
+    border: 1px solid rgba(192, 132, 252, 0.36);
+    box-shadow: 0 8px 20px rgba(4, 9, 22, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.10);
+    max-width: 500px;
+}
+
+.q-item.is-right .q-bubble {
+    border-radius: 20px 6px 20px 20px;
+    background: linear-gradient(155deg, rgba(12, 28, 52, 0.84), rgba(9, 18, 38, 0.88));
+    border-color: rgba(103, 232, 249, 0.36);
+}
+
+.q-main {
+    font-size: 14.5px;
+    line-height: 1.65;
+    color: #F4F9FF;
+}
+
+.q-sticker {
+    width: 72px;
+    height: 72px;
+    object-fit: contain;
+    flex-shrink: 0;
+    filter: drop-shadow(0 6px 12px rgba(2, 6, 16, 0.58));
+}
+
+.q-note {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: 52px;
+    padding: 7px 14px;
+    border-radius: 12px;
+    background: rgba(10, 20, 40, 0.86);
+    border: 1px solid rgba(103, 232, 249, 0.26);
+    border-left: 3px solid #67E8F9;
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: #CBEBF6;
+    max-width: 640px;
+}
+
+.q-item.is-right .q-note {
+    margin-left: 0;
+    margin-right: 52px;
+}
+
+.q-note img {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+}
+
+/* ---- 深潜观测报告 ---- */
+.obs-summary-box {
+    padding: 16px 20px;
+    border-radius: var(--r-sub);
+    border: 1px solid rgba(96, 165, 250, 0.30);
+    margin-bottom: 14px;
+}
+
+.obs-head {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 8px;
+}
+
+.obs-title {
+    font-size: 19px;
+    font-weight: 700;
+    color: #F4F9FF;
+}
+
+.obs-sub {
+    font-size: 12.5px;
+    color: #A2BCE0;
+}
+
+.obs-summary {
+    font-size: 13.5px;
+    line-height: 1.65;
+    color: #D5E4F8;
+}
+
+.dim-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.dim-card {
+    padding: 14px 16px;
+    border-radius: 14px;
+    border: 1px solid rgba(96, 165, 250, 0.24);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.dim-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+}
+
+.dz-name {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: #F2F7FF;
+}
+
+.dz-pct {
+    font-size: 15px;
+    font-weight: 700;
+    color: #7FE7D0;
+    font-variant-numeric: tabular-nums;
+}
+
+.dim-track {
+    height: 8px;
+    border-radius: 999px;
+    background: rgba(148, 197, 255, 0.14);
+    overflow: hidden;
+}
+
+.dim-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #60A5FA 0%, #5EEAD4 100%);
+    box-shadow: 0 0 10px rgba(94, 234, 212, 0.35);
+}
+
+.dim-desc {
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: #BCD0EA;
+}
+
+/* ---- 深渊能量 + 页脚 + 守灯立绘 ---- */
+.abyss-stage {
+    display: grid;
+    grid-template-columns: 1fr 318px;
+    gap: 18px;
+    align-items: end;
+}
+
+.abyss-left {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.zone-abyss .zone-head {
+    max-width: 340px;
+}
+
+.token-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.token-tile {
+    padding: 14px 14px 12px;
+    border-radius: 14px;
+    background: rgba(12, 18, 34, 0.80);
+    border: 1px solid rgba(245, 176, 90, 0.28);
+    text-align: center;
+}
+
+.token-tile .tk-k {
+    font-size: 12px;
+    color: #D2C3A8;
+}
+
+.token-tile .tk-v {
+    margin-top: 5px;
+    font-size: 22px;
+    font-weight: 700;
+    color: #FFE4B5;
+    font-variant-numeric: tabular-nums;
+}
+
+.abyss-note {
+    font-size: 13px;
+    line-height: 1.55;
+    color: #E2D5BE;
+    padding: 10px 14px;
+    border-radius: 12px;
+    background: rgba(11, 17, 30, 0.78);
+    border: 1px dashed rgba(245, 176, 90, 0.26);
+}
+
+.footer-card {
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    border-color: rgba(245, 176, 90, 0.22);
+}
+
+.footer-chibi {
+    width: 66px;
+    height: 66px;
+    object-fit: contain;
+    flex-shrink: 0;
+    filter: drop-shadow(0 6px 12px rgba(2, 6, 16, 0.6));
+}
+
+.footer-copy {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.footer-text {
+    font-size: 13px;
+    line-height: 1.55;
+    color: #DCE8F7;
+}
+
+.footer-sign {
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    color: #9FB5D3;
+}
+
+.lantern-stage {
+    position: relative;
+    height: 410px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    padding-bottom: 4px;
+    pointer-events: none;
+}
+
+.lantern-glow {
+    position: absolute;
+    left: 50%;
+    bottom: 20px;
+    transform: translateX(-50%);
+    width: 318px;
+    height: 420px;
+    object-fit: contain;
+    opacity: 0.58;
+    mix-blend-mode: screen;
+}
+
+.lantern-hero {
+    position: relative;
+    z-index: 2;
+    width: 326px;
+    height: 326px;
+    object-fit: contain;
+    filter: drop-shadow(0 14px 26px rgba(2, 6, 18, 0.72));
+}
+
+.lantern-cap {
+    position: relative;
+    z-index: 2;
+    margin-top: 6px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: rgba(12, 20, 36, 0.78);
+    border: 1px solid rgba(245, 176, 90, 0.28);
+    font-size: 11px;
+    letter-spacing: 0.10em;
+    color: #F6C978;
+    white-space: nowrap;
+}
+
+/* 多天/周报横幅深海玻璃适配 */
+.multiday-meta-banner {
+    margin: 12px 0 4px !important;
+    max-width: none !important;
+    background: rgba(14, 26, 50, 0.86) !important;
+    border: 1px solid rgba(127, 231, 208, 0.30) !important;
+    border-radius: 14px !important;
+    color: #D7E7FA !important;
+}
+</style>
+</head>
+<body>
+<main id="page" class="page">
+    <aside id="depthRail" class="depth-rail" aria-hidden="true">
+        <div class="rail-line"></div>
+    </aside>
+
+    <header class="hero glass-card sonar-ticks" data-depth="0m" data-color="#7FE7D0">
+        <div class="hero-inner">
+            <div class="hero-eyebrow">
+                <img src="{{ t2i_bluefish_assets_mirror }}/icons/07_anchor.svg" alt="">
+                <span>NIGHT DIVE · LOGBOOK</span>
+            </div>
+            <h1 class="hero-title">大肥鱼的<span class="hl">深夜潜航日报</span></h1>
+            <div class="hero-meta-row">
+                {% if group_name %}<span class="hero-meta-chip"><i>海区</i><b>{{ group_name }}</b></span>{% endif %}
+                <span class="hero-meta-chip"><i>航次</i><b>{{ current_date }}</b></span>
+                <span class="hero-meta-chip"><i>归档</i><b>{{ current_datetime }}</b></span>
+            </div>
+        </div>
+        <div class="hero-bottom-note">
+            <span class="pulse-dot"></span>
+            <span>夜之海图书馆锚定 · 从 0m 月光海面下潜至 -4000m 深渊</span>
+        </div>
+    </header>
+
+    <section class="spotlight-grid">
+        <div class="spot-card spot-left glass-card">
+            <div>
+                <div class="spot-kicker">DIVE BRIEFING · 潜航导语</div>
+                <h2 class="spot-title" style="margin-top:6px;">今晚打捞到了哪些光？</h2>
+                <p class="spot-body" style="margin-top:8px;">海面之上是 {{ '{:,}'.format(message_count | int) }} 条散落的聊天，海面之下是它们沉下去之后的样子。大肥鱼今晚潜到 -4000m，把发光的东西都捞了上来。</p>
+            </div>
+            <div class="spot-pills">
+                {% if group_name %}<span class="spot-pill">{{ group_name }}</span>{% endif %}
+                <span class="spot-pill">{{ participant_count }} 位同行者</span>
+                <span class="spot-pill">深潜 -4000m</span>
+            </div>
+            <img class="spot-hero-img" src="{{ t2i_bluefish_assets_mirror }}/hero_bust_logbook.webp" alt="">
+        </div>
+        <div class="spot-card spot-right glass-card">
+            <div>
+                <div class="spot-kicker">PEAK TELEMETRY · 活跃高峰</div>
+                <div class="spot-peak-time" style="margin-top:6px;">{{ most_active_period or '深夜时段' }}</div>
+                <div class="spot-metric" style="margin-top:6px;">累计字符 {{ '{:,}'.format(total_characters | int) }} · 表情 {{ emoji_count }} 枚</div>
+            </div>
+            <p class="spot-body">当潮水涌向最高峰，大肥鱼把这段最热闹的讨论波形完整封存在了深海日志里。</p>
+            <img class="spot-hero-img" src="{{ t2i_bluefish_assets_mirror }}/hero_bust_watch.webp" alt="">
+        </div>
+    </section>
+
+    <section class="stat-strip">
+        <div class="stat-tile" style="--st-acc:#38BDF8;"><div class="v">{{ '{:,}'.format(message_count | int) }}</div><div class="k">消息总数</div></div>
+        <div class="stat-tile" style="--st-acc:#7FE7D0;"><div class="v">{{ '{:,}'.format(participant_count | int) }}</div><div class="k">参与群友</div></div>
+        <div class="stat-tile" style="--st-acc:#C084FC;"><div class="v">{{ '{:,}'.format(total_characters | int) }}</div><div class="k">总字符数</div></div>
+        <div class="stat-tile" style="--st-acc:#F5B05A;"><div class="v">{{ '{:,}'.format(emoji_count | int) }}</div><div class="k">表情数量</div></div>
+    </section>
+
+    <section class="frames glass-card">
+        <div class="frames-head">
+            <span class="fh-k"><img src="{{ t2i_bluefish_assets_mirror }}/icons/05_telescope.svg" alt="">潜航影像 · DIVE FOOTAGE</span>
+            <span class="fh-sub">NIGHT EXPEDITION ARCHIVE</span>
+        </div>
+        <div class="frames-grid">
+            <figure class="shot">
+                <img src="{{ t2i_bluefish_assets_mirror }}/kit_b/B_02_crescent.webp" alt="">
+                <figcaption>
+                    <div class="shot-top"><span class="sn">01</span><span class="sc">新月海沟</span><span class="se">CRESCENT TRENCH</span></div>
+                    <p class="st">话题从海面开始下潜，月牙挂在沉没海沟边上。</p>
+                </figcaption>
+            </figure>
+            <figure class="shot">
+                <img src="{{ t2i_bluefish_assets_mirror }}/kit_b/B_03_whales.webp" alt="">
+                <figcaption>
+                    <div class="shot-top"><span class="sn">02</span><span class="sc">鲸群过境</span><span class="se">WHALE PASSAGE</span></div>
+                    <p class="st">潮水退去的片刻宁静，只有鲸鱼群在夜海过境。</p>
+                </figcaption>
+            </figure>
+            <figure class="shot">
+                <img src="{{ t2i_bluefish_assets_mirror }}/kit_b/B_04_aurora.webp" alt="">
+                <figcaption>
+                    <div class="shot-top"><span class="sn">03</span><span class="sc">极光浅层</span><span class="se">AURORA SHELF</span></div>
+                    <p class="st">凌晨浅层浮起微光，像是熬夜聊出来的星海幻觉。</p>
+                </figcaption>
+            </figure>
+        </div>
+    </section>
+
+    <div class="ocean-strip"><img src="{{ t2i_bluefish_assets_mirror }}/strip_fish.webp" alt=""></div>
+
+    <section class="zone zone-tide" data-depth="-40m" data-color="#38BDF8" style="--z-acc:#38BDF8;--z-acc2:#7FE7D0;--z-glow:rgba(56,189,248,0.28);--sc-top:-20px;--head-h:212px;">
+        <div class="zone-card glass-card sonar-ticks">
+            <div class="zone-scene-wrap">
+                <img class="zone-scene-ambient" src="{{ t2i_bluefish_assets_mirror }}/kit_c/C_01_bow.webp" alt="">
+                <img class="zone-scene" src="{{ t2i_bluefish_assets_mirror }}/kit_c/C_01_bow.webp" alt="">
+            </div>
+            <div class="zone-veil" aria-hidden="true"></div>
+            <div class="zone-head">
+                <div class="zone-badge">
+                    <img class="decor-ic" src="{{ t2i_bluefish_assets_mirror }}/kit_d/D_01_starfish.webp" alt="">
+                    <span class="depth-num">-40m</span>
+                    <span>· 月光带</span>
+                </div>
+                <div class="zone-title-block">
+                    <div class="zone-title-row">
+                        <div class="zone-icon-ring"><img src="{{ t2i_bluefish_assets_mirror }}/icons/01_tide.svg" alt=""></div>
+                        <div class="zone-title-text"><h2 class="z-name">聊天潮汐</h2><span class="z-en-sub">TIDEWATER</span></div>
+                    </div>
+                    <p class="z-tagline">24 小时发言节律曲线 · 记录深夜每一次潮起潮落</p>
+                </div>
+            </div>
+            <div class="zone-body">
+                {{ hourly_chart_html | safe }}
+            </div>
+        </div>
+    </section>
+
+    <section class="zone zone-topic" data-depth="-200m" data-color="#FF8FAB" style="--z-acc:#FF8FAB;--z-acc2:#F5B05A;--z-glow:rgba(255,143,171,0.28);--sc-top:-65px;--head-h:212px;">
+        <div class="zone-card glass-card sonar-ticks">
+            <div class="zone-scene-wrap">
+                <img class="zone-scene-ambient" src="{{ t2i_bluefish_assets_mirror }}/kit_c/C_02_coral.webp" alt="">
+                <img class="zone-scene" src="{{ t2i_bluefish_assets_mirror }}/kit_c/C_02_coral.webp" alt="">
+            </div>
+            <div class="zone-veil" aria-hidden="true"></div>
+            <div class="zone-head">
+                <div class="zone-badge">
+                    <img class="decor-ic" src="{{ t2i_bluefish_assets_mirror }}/kit_d/D_05_compass.webp" alt="">
+                    <span class="depth-num">-200m</span>
+                    <span>· 珊瑚礁</span>
+                </div>
+                <div class="zone-title-block">
+                    <div class="zone-title-row">
+                        <div class="zone-icon-ring"><img src="{{ t2i_bluefish_assets_mirror }}/icons/02_coral.svg" alt=""></div>
+                        <div class="zone-title-text"><h2 class="z-name">夜色珊瑚礁</h2><span class="z-en-sub">CORAL REEF</span></div>
+                    </div>
+                    <p class="z-tagline">今夜最热闹的讨论焦点 · 按热度打捞的高光片段</p>
+                </div>
+            </div>
+            <div class="zone-body">
+                <div class="topic-grid">{{ topics_html | safe }}</div>
+            </div>
+        </div>
+    </section>
+
+    <section class="zone zone-title" data-depth="-500m" data-color="#F6C978" style="--z-acc:#F6C978;--z-acc2:#93C5FD;--z-glow:rgba(246,201,120,0.28);--sc-top:-130px;--head-h:216px;">
+        <div class="zone-card glass-card sonar-ticks">
+            <div class="zone-scene-wrap">
+                <img class="zone-scene-ambient" src="{{ t2i_bluefish_assets_mirror }}/kit_c/C_03_medal.webp" alt="">
+                <img class="zone-scene" src="{{ t2i_bluefish_assets_mirror }}/kit_c/C_03_medal.webp" alt="">
+            </div>
+            <div class="zone-veil" aria-hidden="true"></div>
+            <div class="zone-head">
+                <div class="zone-badge">
+                    <img class="decor-ic" src="{{ t2i_bluefish_assets_mirror }}/kit_d/D_02_shell.webp" alt="">
+                    <span class="depth-num">-500m</span>
+                    <span>· 浅海层</span>
+                </div>
+                <div class="zone-title-block">
+                    <div class="zone-title-row">
+                        <div class="zone-icon-ring"><img src="{{ t2i_bluefish_assets_mirror }}/icons/03_catch.svg" alt=""></div>
+                        <div class="zone-title-text"><h2 class="z-name">称号渔获</h2><span class="z-en-sub">TITLE CATCH</span></div>
+                    </div>
+                    <p class="z-tagline">潜航中捞出的发光名牌 · 授予今晚最具存在感的群友</p>
+                </div>
+            </div>
+            <div class="zone-body">
+                <div class="title-grid">{{ titles_html | safe }}</div>
+            </div>
+        </div>
+    </section>
+
+    <div class="ocean-strip"><img src="{{ t2i_bluefish_assets_mirror }}/strip_bubbles.webp" alt=""></div>
+
+    <section class="zone zone-quote" data-depth="-1000m" data-color="#C084FC" style="--z-acc:#C084FC;--z-acc2:#67E8F9;--z-glow:rgba(192,132,252,0.28);--sc-top:0px;--head-h:206px;">
+        <div class="zone-card glass-card sonar-ticks">
+            <div class="zone-scene-wrap">
+                <img class="zone-scene-ambient" src="{{ t2i_bluefish_assets_mirror }}/kit_c/C_04_bubbles.webp" alt="">
+                <img class="zone-scene" src="{{ t2i_bluefish_assets_mirror }}/kit_c/C_04_bubbles.webp" alt="">
+            </div>
+            <div class="zone-veil" aria-hidden="true"></div>
+            <div class="zone-head">
+                <div class="zone-badge">
+                    <img class="decor-ic" src="{{ t2i_bluefish_assets_mirror }}/kit_d/D_08_bottle.webp" alt="">
+                    <span class="depth-num">-1000m</span>
+                    <span>· 暮光层</span>
+                </div>
+                <div class="zone-title-block">
+                    <div class="zone-title-row">
+                        <div class="zone-icon-ring"><img src="{{ t2i_bluefish_assets_mirror }}/icons/04_bubbles.svg" alt=""></div>
+                        <div class="zone-title-text"><h2 class="z-name">金句泡泡</h2><span class="z-en-sub">TWILIGHT</span></div>
+                    </div>
+                    <p class="z-tagline">沉在暮光层里的奇言妙语 · 附大肥鱼随手写下的小批注</p>
+                </div>
+            </div>
+            <div class="zone-body">
+                <div class="quote-list">{{ quotes_html | safe }}</div>
+            </div>
+        </div>
+    </section>
+
+    {% if chat_quality_html %}
+    <section class="zone zone-quality" data-depth="-2000m" data-color="#60A5FA" style="--z-acc:#60A5FA;--z-acc2:#5EEAD4;--z-glow:rgba(96,165,250,0.28);--sc-top:-130px;--head-h:216px;">
+        <div class="zone-card glass-card sonar-ticks">
+            <div class="zone-scene-wrap">
+                <img class="zone-scene-ambient" src="{{ t2i_bluefish_assets_mirror }}/kit_c/C_05_observatory.webp" alt="">
+                <img class="zone-scene" src="{{ t2i_bluefish_assets_mirror }}/kit_c/C_05_observatory.webp" alt="">
+            </div>
+            <div class="zone-veil" aria-hidden="true"></div>
+            <div class="zone-head">
+                <div class="zone-badge">
+                    <img class="decor-ic" src="{{ t2i_bluefish_assets_mirror }}/kit_d/D_06_sextant.webp" alt="">
+                    <span class="depth-num">-2000m</span>
+                    <span>· 观测台</span>
+                </div>
+                <div class="zone-title-block">
+                    <div class="zone-title-row">
+                        <div class="zone-icon-ring"><img src="{{ t2i_bluefish_assets_mirror }}/icons/05_telescope.svg" alt=""></div>
+                        <div class="zone-title-text"><h2 class="z-name">深潜观测报告</h2><span class="z-en-sub">OBSERVATION</span></div>
+                    </div>
+                    <p class="z-tagline">从沉船望远镜里读出的群聊生态与情绪浓度指标</p>
+                </div>
+            </div>
+            <div class="zone-body">
+                {{ chat_quality_html | safe }}
+            </div>
+        </div>
+    </section>
+    {% endif %}
+
+    <div class="ocean-strip"><img src="{{ t2i_bluefish_assets_mirror }}/strip_whale.webp" alt=""></div>
+
+    <div class="abyss-stage">
+        <div class="abyss-left">
+            <section class="zone zone-abyss" data-depth="-4000m" data-color="#F5B05A" style="--z-acc:#F5B05A;--z-acc2:#FDE68A;--z-glow:rgba(245,176,90,0.32);--sc-top:-28px;--head-h:192px;margin-bottom:0;">
+                <div class="zone-card glass-card sonar-ticks">
+                    <div class="zone-scene-wrap">
+                        <img class="zone-scene-ambient" src="{{ t2i_bluefish_assets_mirror }}/kit_c/C_06_lantern.webp" alt="">
+                        <img class="zone-scene" src="{{ t2i_bluefish_assets_mirror }}/kit_c/C_06_lantern.webp" alt="">
+                    </div>
+                    <div class="zone-veil" aria-hidden="true"></div>
+                    <div class="zone-head">
+                        <div class="zone-badge">
+                            <img class="decor-ic" src="{{ t2i_bluefish_assets_mirror }}/kit_d/D_07_lighthouse.webp" alt="">
+                            <span class="depth-num">-4000m</span>
+                            <span>· 深渊层</span>
+                        </div>
+                        <div class="zone-title-block">
+                            <div class="zone-title-row">
+                                <div class="zone-icon-ring"><img src="{{ t2i_bluefish_assets_mirror }}/icons/06_lantern.svg" alt=""></div>
+                                <div class="zone-title-text"><h2 class="z-name">浮游能量</h2><span class="z-en-sub">ABYSS · ENERGY</span></div>
+                            </div>
+                            <p class="z-tagline">深海日志消耗的算力与 Token 账本</p>
+                        </div>
+                    </div>
+                    <div class="zone-body">
+                        <div class="token-grid">
+                            <div class="token-tile"><div class="tk-k">总消耗</div><div class="tk-v">{{ '{:,}'.format(total_tokens | int) }}</div></div>
+                            <div class="token-tile"><div class="tk-k">提示词 Token</div><div class="tk-v">{{ '{:,}'.format(prompt_tokens | int) }}</div></div>
+                            <div class="token-tile"><div class="tk-k">生成 Token</div><div class="tk-v">{{ '{:,}'.format(completion_tokens | int) }}</div></div>
+                        </div>
+                        <p class="abyss-note">本次潜航共打捞 {{ '{:,}'.format(message_count | int) }} 条记录，在最深的海沟里留下了一盏灯。</p>
+                    </div>
+                </div>
+            </section>
+            <footer class="footer-card glass-card">
+                <img class="footer-chibi" src="{{ t2i_bluefish_assets_mirror }}/kit_a/08_thumbsup.webp" alt="">
+                <div class="footer-copy">
+                    <p class="footer-text">大肥鱼把大家珍贵的聊天记录都吞进肚子里，沉进最深的海沟收藏啦。明天同一时间，海面见。</p>
+                    <span class="footer-sign">BLUEFISH · 深夜潜航日报 · {{ current_date }} {{ current_datetime }}</span>
+                </div>
+            </footer>
+        </div>
+        <div class="lantern-stage">
+            <img class="lantern-glow" src="{{ t2i_bluefish_assets_mirror }}/glow_lantern.webp" alt="">
+            <img class="lantern-hero" src="{{ t2i_bluefish_assets_mirror }}/gpt_lantern.webp" alt="">
+            <span class="lantern-cap">ABYSS KEEPER · -4000m</span>
+        </div>
+    </div>
+</main>
+<script>
+function placeRail() {
+    var page = document.getElementById('page');
+    var rail = document.getElementById('depthRail');
+    if (!page || !rail) return;
+    var old = rail.querySelectorAll('.rail-stop');
+    for (var i = 0; i < old.length; i++) old[i].remove();
+    var pr = page.getBoundingClientRect();
+    var railTop = rail.getBoundingClientRect().top - pr.top;
+    var targets = [];
+    var hero = document.querySelector('.hero');
+    if (hero) targets.push(hero);
+    var zones = document.querySelectorAll('.zone');
+    for (var j = 0; j < zones.length; j++) targets.push(zones[j]);
+    for (var k = 0; k < targets.length; k++) {
+        var el = targets[k];
+        var r = el.getBoundingClientRect();
+        var depth = el.getAttribute('data-depth') || '';
+        var color = el.getAttribute('data-color') || '#7FE7D0';
+        var anchorY = k === 0
+            ? (r.top - pr.top + Math.min(180, r.height * 0.5))
+            : (r.top - pr.top + 106);
+        var topPx = anchorY - railTop;
+        var stop = document.createElement('div');
+        stop.className = 'rail-stop' + (k === targets.length - 1 ? ' is-deepest' : '');
+        stop.style.top = topPx.toFixed(1) + 'px';
+        stop.style.setProperty('--stop-color', color);
+        stop.innerHTML = '<span class="rail-dot"></span><span class="rail-label">' + depth + '</span>';
+        rail.appendChild(stop);
+    }
+}
+window.addEventListener('DOMContentLoaded', placeRail);
+window.addEventListener('load', placeRail);
+if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(placeRail);
+}
+</script>
+</body>
+</html>

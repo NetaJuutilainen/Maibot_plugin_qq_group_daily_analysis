@@ -1,4 +1,4 @@
-"""群聊每日分析 —— 每天自动生成群聊日报（话题/称号/金句/锐评），支持 12 套主题与群相册上传。"""
+"""群聊每日分析 —— 每天自动生成群聊日报（话题/称号/金句/锐评），支持 13 套主题与群相册上传。"""
 
 import asyncio
 import base64
@@ -195,11 +195,16 @@ THEME_REGISTRY: dict[str, dict] = {
         "label": "DeepSeek 鲸鱼女仆娘",
         "vars": {**_GOOGLE_FONT_VARS, "t2i_deepseek_maid_assets_mirror": _theme_assets_mirror("deepseek_maid")},
     },
+    "bluefish": {
+        "dir": "bluefish",
+        "label": "深夜潜航 · 鲸鱼娘",
+        "vars": {**_GOOGLE_FONT_VARS, "t2i_bluefish_assets_mirror": _theme_assets_mirror("bluefish")},
+    },
 }
 THEME_KEYS = Literal[
     "atri", "bluearchive", "hatsunemiku", "hack", "retro_futurism",
     "scrapbook", "spring_festival", "simple", "format",
-    "art_nouveau", "maria", "deepseek_maid",
+    "art_nouveau", "maria", "deepseek_maid", "bluefish",
 ]
 
 # 原版的人格标签映射（mbti / sbti / acgti 三套，code + 中文名 + 资源 code）
@@ -578,7 +583,7 @@ class ReportSectionConfig(PluginConfigBase):
         description="/日报 命令管理员，每行一个QQ号；留空则所有人可用",
         json_schema_extra={"rows": 4, "placeholder": "每行一个QQ号"},
     )
-    daily_theme: THEME_KEYS = Field(default="atri", description="日报主题（12 套可选）")
+    daily_theme: THEME_KEYS = Field(default="atri", description="日报主题（13 套可选）")
     theme_by_group: str = Field(
         default="",
         description="按群指定日报主题，每行「群号=主题」；优先于上面的默认主题",
@@ -1744,7 +1749,7 @@ class GroupDailyAnalysisPlugin(MaiBotPlugin):
             "daily_report_hour": {"label": "日报发送小时", "ui_type": "number", "min": 0, "max": 23},
             "daily_report_minute": {"label": "日报发送分钟", "ui_type": "number", "min": 0, "max": 59},
             "daily_report_groups": {"label": "定时日报群列表", "ui_type": "textarea", "rows": 4, "hint": "每行一个群号；留空=白名单内全部活跃群"},
-            "daily_theme": {"label": "默认日报主题", "ui_type": "select", "choices": ["atri", "bluearchive", "hatsunemiku", "hack", "retro_futurism", "scrapbook", "spring_festival", "simple", "format", "art_nouveau", "maria", "deepseek_maid"]},
+            "daily_theme": {"label": "默认日报主题", "ui_type": "select", "choices": ["atri", "bluearchive", "hatsunemiku", "hack", "retro_futurism", "scrapbook", "spring_festival", "simple", "format", "art_nouveau", "maria", "deepseek_maid", "bluefish"]},
             "theme_by_group": {"label": "按群指定主题", "ui_type": "textarea", "rows": 4, "hint": "每行「群号=主题」，优先于默认主题；主题名见上方下拉"},
             "manual_marks_daily_sent": {"label": "手动日报计入当天已发", "ui_type": "switch", "hint": "关闭后：手动 /日报 不影响定时日报，当天可能收到两份"},
             },
@@ -2675,8 +2680,9 @@ class GroupDailyAnalysisPlugin(MaiBotPlugin):
         "hack": "screen", "retro_futurism": "screen",
         "scrapbook": "multiply", "spring_festival": "multiply",
         "simple": "multiply", "format": "multiply",
-        # 新三套都是亮色羊皮纸/白底，multiply 压暗才可见
+        # 新三套都是亮色羊皮纸/白底，multiply 压暗才可见；bluefish 为深海暗色主题，用 screen 提亮
         "art_nouveau": "multiply", "maria": "multiply", "deepseek_maid": "multiply",
+        "bluefish": "screen",
     }
 
     def _inject_emoji_font(self, html: str, theme: str = "atri") -> str:
@@ -2702,8 +2708,8 @@ class GroupDailyAnalysisPlugin(MaiBotPlugin):
                 f"src: url({f['uri']}) format('woff2'); unicode-range: {ranges}; }}\n"
             )
         # 全主题中文字体（issue #2 随附，D2 拍板）：只有 atri 模板自带 'LXGW WenKai' 的 @font-face，
-        # 其余 11 套的外链字体样式表摘除后正文会一路回落系统字体。这里把包内子集字体补进去，
-        # 12 套主题中文观感一致。族名必须正好是 'LXGW WenKai' 且块内不得含 Medium/Mono 字样——
+        # 其余主题的外链字体样式表摘除后正文会一路回落系统字体。这里把包内子集字体补进去，
+        # 全套主题中文观感一致。族名必须正好是 'LXGW WenKai' 且块内不得含 Medium/Mono 字样——
         # 本函数注入的 CSS 之后会被 _inline_static_assets 的 Medium/Mono 清理正则再扫一遍。
         try:
             inline_cjk = bool(getattr(self._cfg().analysis, "inline_cjk_font", True))

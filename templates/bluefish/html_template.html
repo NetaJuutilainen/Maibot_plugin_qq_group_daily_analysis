@@ -566,8 +566,10 @@ html, body {
     bottom: -14px;
     width: calc(100% + 28px);
     height: calc(100% - 286px);
-    object-fit: cover;
-    object-position: center bottom;
+    background-image: var(--sc-img);
+    background-size: cover;
+    background-position: center bottom;
+    background-repeat: no-repeat;
     transform: scaleY(-1);
     filter: blur(8px) brightness(0.76) saturate(1.02);
     opacity: 0.88;
@@ -580,10 +582,13 @@ html, body {
     top: var(--sc-top, 0px);
     left: 0;
     width: 100%;
-    height: auto;
-    display: block;
+    aspect-ratio: 3 / 2;
     z-index: 1;
     opacity: 0.94;
+    background-image: var(--sc-img);
+    background-size: 100% 100%;
+    background-position: center top;
+    background-repeat: no-repeat;
     -webkit-mask-image: linear-gradient(180deg,
         #000 0%,
         #000 73%,
@@ -1479,9 +1484,9 @@ html, body {
 
     <section class="zone zone-tide" data-depth="-40m" data-color="#38BDF8" style="--z-acc:#38BDF8;--z-acc2:#7FE7D0;--z-glow:rgba(56,189,248,0.28);--sc-top:-20px;--head-h:212px;">
         <div class="zone-card glass-card sonar-ticks">
-            <div class="zone-scene-wrap">
-                <img class="zone-scene-ambient" src="{{ t2i_bluefish_assets_mirror }}/kit_c/C_01_bow.webp" alt="">
-                <img class="zone-scene" src="{{ t2i_bluefish_assets_mirror }}/kit_c/C_01_bow.webp" alt="">
+            <div class="zone-scene-wrap" style="--sc-img: url('{{ t2i_bluefish_assets_mirror }}/kit_c/C_01_bow.webp');">
+                <div class="zone-scene-ambient" aria-hidden="true"></div>
+                <div class="zone-scene" aria-hidden="true"></div>
             </div>
             <div class="zone-veil" aria-hidden="true"></div>
             <div class="zone-head">
@@ -1506,9 +1511,9 @@ html, body {
 
     <section class="zone zone-topic" data-depth="-200m" data-color="#FF8FAB" style="--z-acc:#FF8FAB;--z-acc2:#F5B05A;--z-glow:rgba(255,143,171,0.28);--sc-top:-65px;--head-h:212px;">
         <div class="zone-card glass-card sonar-ticks">
-            <div class="zone-scene-wrap">
-                <img class="zone-scene-ambient" src="{{ t2i_bluefish_assets_mirror }}/kit_c/C_02_coral.webp" alt="">
-                <img class="zone-scene" src="{{ t2i_bluefish_assets_mirror }}/kit_c/C_02_coral.webp" alt="">
+            <div class="zone-scene-wrap" style="--sc-img: url('{{ t2i_bluefish_assets_mirror }}/kit_c/C_02_coral.webp');">
+                <div class="zone-scene-ambient" aria-hidden="true"></div>
+                <div class="zone-scene" aria-hidden="true"></div>
             </div>
             <div class="zone-veil" aria-hidden="true"></div>
             <div class="zone-head">
@@ -1533,9 +1538,9 @@ html, body {
 
     <section class="zone zone-title" data-depth="-500m" data-color="#F6C978" style="--z-acc:#F6C978;--z-acc2:#93C5FD;--z-glow:rgba(246,201,120,0.28);--sc-top:-130px;--head-h:216px;">
         <div class="zone-card glass-card sonar-ticks">
-            <div class="zone-scene-wrap">
-                <img class="zone-scene-ambient" src="{{ t2i_bluefish_assets_mirror }}/kit_c/C_03_medal.webp" alt="">
-                <img class="zone-scene" src="{{ t2i_bluefish_assets_mirror }}/kit_c/C_03_medal.webp" alt="">
+            <div class="zone-scene-wrap" style="--sc-img: url('{{ t2i_bluefish_assets_mirror }}/kit_c/C_03_medal.webp');">
+                <div class="zone-scene-ambient" aria-hidden="true"></div>
+                <div class="zone-scene" aria-hidden="true"></div>
             </div>
             <div class="zone-veil" aria-hidden="true"></div>
             <div class="zone-head">
@@ -1562,9 +1567,9 @@ html, body {
 
     <section class="zone zone-quote" data-depth="-1000m" data-color="#C084FC" style="--z-acc:#C084FC;--z-acc2:#67E8F9;--z-glow:rgba(192,132,252,0.28);--sc-top:0px;--head-h:206px;">
         <div class="zone-card glass-card sonar-ticks">
-            <div class="zone-scene-wrap">
-                <img class="zone-scene-ambient" src="{{ t2i_bluefish_assets_mirror }}/kit_c/C_04_bubbles.webp" alt="">
-                <img class="zone-scene" src="{{ t2i_bluefish_assets_mirror }}/kit_c/C_04_bubbles.webp" alt="">
+            <div class="zone-scene-wrap" style="--sc-img: url('{{ t2i_bluefish_assets_mirror }}/kit_c/C_04_bubbles.webp');">
+                <div class="zone-scene-ambient" aria-hidden="true"></div>
+                <div class="zone-scene" aria-hidden="true"></div>
             </div>
             <div class="zone-veil" aria-hidden="true"></div>
             <div class="zone-head">
@@ -1590,9 +1595,9 @@ html, body {
     {% if chat_quality_html %}
     <section class="zone zone-quality" data-depth="-2000m" data-color="#60A5FA" style="--z-acc:#60A5FA;--z-acc2:#5EEAD4;--z-glow:rgba(96,165,250,0.28);--sc-top:-130px;--head-h:216px;">
         <div class="zone-card glass-card sonar-ticks">
-            <div class="zone-scene-wrap">
-                <img class="zone-scene-ambient" src="{{ t2i_bluefish_assets_mirror }}/kit_c/C_05_observatory.webp" alt="">
-                <img class="zone-scene" src="{{ t2i_bluefish_assets_mirror }}/kit_c/C_05_observatory.webp" alt="">
+            <div class="zone-scene-wrap" style="--sc-img: url('{{ t2i_bluefish_assets_mirror }}/kit_c/C_05_observatory.webp');">
+                <div class="zone-scene-ambient" aria-hidden="true"></div>
+                <div class="zone-scene" aria-hidden="true"></div>
             </div>
             <div class="zone-veil" aria-hidden="true"></div>
             <div class="zone-head">
@@ -1622,9 +1627,9 @@ html, body {
         <div class="abyss-left">
             <section class="zone zone-abyss" data-depth="-4000m" data-color="#F5B05A" style="--z-acc:#F5B05A;--z-acc2:#FDE68A;--z-glow:rgba(245,176,90,0.32);--sc-top:-28px;--head-h:192px;margin-bottom:0;">
                 <div class="zone-card glass-card sonar-ticks">
-                    <div class="zone-scene-wrap">
-                        <img class="zone-scene-ambient" src="{{ t2i_bluefish_assets_mirror }}/kit_c/C_06_lantern.webp" alt="">
-                        <img class="zone-scene" src="{{ t2i_bluefish_assets_mirror }}/kit_c/C_06_lantern.webp" alt="">
+                    <div class="zone-scene-wrap" style="--sc-img: url('{{ t2i_bluefish_assets_mirror }}/kit_c/C_06_lantern.webp');">
+                        <div class="zone-scene-ambient" aria-hidden="true"></div>
+                        <div class="zone-scene" aria-hidden="true"></div>
                     </div>
                     <div class="zone-veil" aria-hidden="true"></div>
                     <div class="zone-head">

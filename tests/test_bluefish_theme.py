@@ -122,6 +122,10 @@ class BluefishThemeTest(unittest.TestCase):
         self.assertIn("今日深海群聊观测报告", final)
         # 零阻塞外链字体
         self.assertEqual(re.findall(r"<link[^>]*fonts\.loli\.net/css2", final, flags=re.S | re.I), [])
+        # 6 张 3:2 场景图通过 --sc-img 共享单份内联数据，不得重复编码（大型 webp data URI 均只出现 1 次）
+        large_webps = [u for u in re.findall(r"data:image/webp;base64,[A-Za-z0-9+/=]+", final) if len(u) > 150_000]
+        self.assertGreaterEqual(len(large_webps), 6)
+        self.assertEqual(len(large_webps), len(set(large_webps)), "大型场景 WebP 不应在内联 HTML 中重复出现")
 
     def test_bluefish_empty_sections_and_multiday_banner(self):
         p = self._plugin()

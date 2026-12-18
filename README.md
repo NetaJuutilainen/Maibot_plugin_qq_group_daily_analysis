@@ -2,15 +2,15 @@
 
   <!-- Hero Banner (亮/暗色主题自适应) -->
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://cdn.jsdmirror.com/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/readme/hero-night.svg">
-    <img src="https://cdn.jsdmirror.com/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/readme/hero-day.svg" alt="群聊每日分析 · MaiBot Group Daily Analysis" width="100%">
+    <source media="(prefers-color-scheme: dark)" srcset="https://cdn.jsdelivr.net/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/readme/hero-night.svg">
+    <img src="https://cdn.jsdelivr.net/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/readme/hero-day.svg" alt="群聊每日分析 · MaiBot Group Daily Analysis" width="100%">
   </picture>
 
   <br/>
 
   <!-- Badges -->
   <p>
-    <img src="https://img.shields.io/badge/Version-1.8.1-3d7bfb?style=flat-square&labelColor=1e293b" alt="Version 1.8.1">
+    <img src="https://img.shields.io/badge/Version-1.8.2-3d7bfb?style=flat-square&labelColor=1e293b" alt="Version 1.8.2">
     <img src="https://img.shields.io/badge/MaiBot-%3E%3D1.3.19-2f6bf0?style=flat-square&labelColor=1e293b" alt="MaiBot >= 1.3.19">
     <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-22c55e?style=flat-square&labelColor=1e293b" alt="License: MIT"></a>
     <img src="https://img.shields.io/github/stars/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis?label=Stars&color=eab308&style=flat-square&labelColor=1e293b" alt="Stars">
@@ -20,7 +20,7 @@
   <p>
     每天自动生成群聊图文日报：<b>高光话题</b> · <b>神人称号</b> · <b>金句宝藏瓶</b> · <b>聊天质量锐评</b><br/>
     支持 <b>多天汇总与定时周报</b>、<b>单日 / 多天漫画</b>、<b>WebUI 控制台</b>、<b>LLM 原生工具</b> 与 <b>自动上传 QQ 群相册</b><br/>
-    <sub>移植重构自 AstrBot 插件 <a href="https://github.com/SXP-Simon/astrbot_plugin_qq_group_daily_analysis">astrbot_plugin_qq_group_daily_analysis</a>（MIT）· 当前版本 <b>1.8.1</b></sub>
+    <sub>移植重构自 AstrBot 插件 <a href="https://github.com/SXP-Simon/astrbot_plugin_qq_group_daily_analysis">astrbot_plugin_qq_group_daily_analysis</a>（MIT）· 当前版本 <b>1.8.2</b></sub>
   </p>
 
   <!-- Quick Navigation -->
@@ -64,23 +64,23 @@
 
 |**ATRI**|**BlueArchive**|**初音未来**|
 |:--:|:--:|:--:|
-|[![ATRI](https://cdn.jsdmirror.com/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/grid/atri.jpg)](https://cdn.jsdmirror.com/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/atri.jpg)|[![BlueArchive](https://cdn.jsdmirror.com/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/grid/bluearchive.jpg)](https://cdn.jsdmirror.com/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/bluearchive.jpg)|[![初音未来](https://cdn.jsdmirror.com/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/grid/hatsunemiku.jpg)](https://cdn.jsdmirror.com/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/hatsunemiku.jpg)|
+|[![ATRI](https://cdn.jsdelivr.net/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/grid/atri.jpg)](https://cdn.jsdelivr.net/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/atri.jpg)|[![BlueArchive](https://cdn.jsdelivr.net/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/grid/bluearchive.jpg)](https://cdn.jsdelivr.net/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/bluearchive.jpg)|[![初音未来](https://cdn.jsdelivr.net/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/grid/hatsunemiku.jpg)](https://cdn.jsdelivr.net/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/hatsunemiku.jpg)|
 
 |**黑客帝国**|**复古未来**|**剪贴簿**|
 |:--:|:--:|:--:|
-|[![黑客帝国](https://cdn.jsdmirror.com/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/grid/hack.jpg)](https://cdn.jsdmirror.com/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/hack.jpg)|[![复古未来](https://cdn.jsdmirror.com/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/grid/retro_futurism.jpg)](https://cdn.jsdmirror.com/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/retro_futurism.jpg)|[![剪贴簿](https://cdn.jsdmirror.com/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/grid/scrapbook.jpg)](https://cdn.jsdmirror.com/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/scrapbook.jpg)|
+|[![黑客帝国](https://cdn.jsdelivr.net/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/grid/hack.jpg)](https://cdn.jsdelivr.net/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/hack.jpg)|[![复古未来](https://cdn.jsdelivr.net/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/grid/retro_futurism.jpg)](https://cdn.jsdelivr.net/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/retro_futurism.jpg)|[![剪贴簿](https://cdn.jsdelivr.net/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/grid/scrapbook.jpg)](https://cdn.jsdelivr.net/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/scrapbook.jpg)|
 
 |**新春**|**简约**|**格式报告**|
 |:--:|:--:|:--:|
-|[![新春](https://cdn.jsdmirror.com/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/grid/spring_festival.jpg)](https://cdn.jsdmirror.com/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/spring_festival.jpg)|[![简约](https://cdn.jsdmirror.com/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/grid/simple.jpg)](https://cdn.jsdmirror.com/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/simple.jpg)|[![格式报告](https://cdn.jsdmirror.com/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/grid/format.jpg)](https://cdn.jsdmirror.com/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/format.jpg)|
+|[![新春](https://cdn.jsdelivr.net/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/grid/spring_festival.jpg)](https://cdn.jsdelivr.net/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/spring_festival.jpg)|[![简约](https://cdn.jsdelivr.net/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/grid/simple.jpg)](https://cdn.jsdelivr.net/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/simple.jpg)|[![格式报告](https://cdn.jsdelivr.net/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/grid/format.jpg)](https://cdn.jsdelivr.net/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/format.jpg)|
 
 |**新艺术运动**|**圣母在上**|**鲸鱼女仆娘**|
 |:--:|:--:|:--:|
-|[![新艺术运动](https://cdn.jsdmirror.com/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/grid/art_nouveau.jpg)](https://cdn.jsdmirror.com/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/art_nouveau.jpg)|[![圣母在上](https://cdn.jsdmirror.com/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/grid/maria.jpg)](https://cdn.jsdmirror.com/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/maria.jpg)|[![鲸鱼女仆娘](https://cdn.jsdmirror.com/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/grid/deepseek_maid.jpg)](https://cdn.jsdmirror.com/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/deepseek_maid.jpg)|
+|[![新艺术运动](https://cdn.jsdelivr.net/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/grid/art_nouveau.jpg)](https://cdn.jsdelivr.net/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/art_nouveau.jpg)|[![圣母在上](https://cdn.jsdelivr.net/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/grid/maria.jpg)](https://cdn.jsdelivr.net/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/maria.jpg)|[![鲸鱼女仆娘](https://cdn.jsdelivr.net/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/grid/deepseek_maid.jpg)](https://cdn.jsdelivr.net/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/deepseek_maid.jpg)|
 
 |**深夜潜航 · 鲸鱼娘**|||
 |:--:|:--:|:--:|
-|[![深夜潜航 · 鲸鱼娘](https://cdn.jsdmirror.com/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/grid/bluefish.jpg)](https://cdn.jsdmirror.com/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/bluefish.jpg)|<sub>本插件原创暗色主题<br/>深海玻璃拟态 · 3:2 全幅场景 + 守灯立绘</sub>|<sub>更多原创主题敬请期待</sub>|
+|[![深夜潜航 · 鲸鱼娘](https://cdn.jsdelivr.net/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/grid/bluefish.jpg)](https://cdn.jsdelivr.net/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/bluefish.jpg)|<sub>本插件原创暗色主题<br/>深海玻璃拟态 · 3:2 全幅场景 + 守灯立绘</sub>|<sub>更多原创主题敬请期待</sub>|
 
 <details>
 <summary><b>📋 展开查看 13 套主题 key 与切换说明</b></summary>
@@ -106,8 +106,8 @@
 </details>
 
 > [!NOTE]
-> - 图片使用 jsDelivr 镜像绝对外链（确保 WebUI 详情页与 GitHub 均可正常加载；相对路径在 WebUI 会 404）。CDN 与 GitHub Camo 对同一 URL 缓存约一年，**换图需同步更换文件名**。
-> - `art_nouveau` / `maria` / `deepseek_maid` 模板与素材移植自上游，完整许可见 [`THIRD-PARTY-NOTICES.md`](https://cdn.jsdmirror.com/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/THIRD-PARTY-NOTICES.md)（`deepseek_maid` 角色形象遵循 CC BY-NC-SA 4.0）。
+> - 图片使用 jsDelivr（`cdn.jsdelivr.net`）绝对外链（确保 WebUI 详情页与 GitHub 均可正常加载；相对路径在 WebUI 会 404）。CDN 与 GitHub Camo 对同一 URL 缓存约一年，**换图需同步更换文件名**。
+> - `art_nouveau` / `maria` / `deepseek_maid` 模板与素材移植自上游，完整许可见 [`THIRD-PARTY-NOTICES.md`](https://github.com/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis/blob/main/THIRD-PARTY-NOTICES.md)（`deepseek_maid` 角色形象遵循 CC BY-NC-SA 4.0）。
 
 ---
 
@@ -131,7 +131,7 @@
 
 ### 1. 报告库
 
-![报告库](https://cdn.jsdmirror.com/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/webui/webui-report-library-dark.png)
+![报告库](https://cdn.jsdelivr.net/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/webui/webui-report-library-dark.png)
 
 - 报告自动存入 `data/plugins/maibot-plugin-qq-group-daily-analysis/reports/<群>/<日期>/`（周报与多天汇总独立存放在 `_weekly/` 子目录，不覆盖当日日报），插件更新不覆盖历史存档。
 - 支持按群 / 日期筛选 + 关键词搜索 + 报告类型筛选（日报 / 多天 / 周报等）+ 排序；缩略图点开查看原图（分块拼装、自然尺寸）。
@@ -141,7 +141,7 @@
 
 ### 2. 漫画廊
 
-![漫画廊](https://cdn.jsdmirror.com/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/webui/webui-comic-gallery-dark.png)
+![漫画廊](https://cdn.jsdelivr.net/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/webui/webui-comic-gallery-dark.png)
 
 - 将当日日报或多天窗口最热话题画成**四格漫画 / 单幅海报**等 17 套风格：LLM 分镜 → 经 **麦麦绘图 (`drawpic`) 协作**出图 → 发群 + 存档 + 可选群相册；支持选择生成天数并在触发前预览窗口候选话题与分镜格数。
 - **风格轮换**（顺序 / 随机 / 洗牌）+ **多角色方案**（独立人设 / 场景 / 参考图）+ **每日随机角色**，均可在页面内直接开关。
@@ -158,23 +158,23 @@
 
 | 四格漫画 | 怪盗团预告信剪报 | 炼金术士魔导植物志 |
 |:--:|:--:|:--:|
-| <a href="https://cdn.jsdmirror.com/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/comic-sample-4koma.jpg?v=2"><img src="https://cdn.jsdmirror.com/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/comic-sample-4koma.jpg?v=2" width="260" alt="四格漫画示例（真实成品）"></a> | <a href="https://cdn.jsdmirror.com/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/comic-sample-phantom-thief.jpg"><img src="https://cdn.jsdmirror.com/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/comic-sample-phantom-thief.jpg" width="260" alt="怪盗团预告信剪报示例（真实成品）"></a> | <a href="https://cdn.jsdmirror.com/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/comic-sample-alchemist-botanical.jpg"><img src="https://cdn.jsdmirror.com/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/comic-sample-alchemist-botanical.jpg" width="260" alt="炼金术士魔导植物志示例（真实成品）"></a> |
+| <a href="https://cdn.jsdelivr.net/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/comic-sample-4koma.jpg"><img src="https://cdn.jsdelivr.net/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/comic-sample-4koma.jpg" width="260" alt="四格漫画示例（真实成品）"></a> | <a href="https://cdn.jsdelivr.net/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/comic-sample-phantom-thief.jpg"><img src="https://cdn.jsdelivr.net/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/comic-sample-phantom-thief.jpg" width="260" alt="怪盗团预告信剪报示例（真实成品）"></a> | <a href="https://cdn.jsdelivr.net/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/comic-sample-alchemist-botanical.jpg"><img src="https://cdn.jsdelivr.net/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/comic-sample-alchemist-botanical.jpg" width="260" alt="炼金术士魔导植物志示例（真实成品）"></a> |
 
 | Q版萌系多格 | 日系四格（多角色） | 水彩绘本多格 |
 |:--:|:--:|:--:|
-| <a href="https://cdn.jsdmirror.com/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/comic-sample-chibi.jpg"><img src="https://cdn.jsdmirror.com/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/comic-sample-chibi.jpg" width="260" alt="Q版萌系多格示例（真实成品）"></a> | <a href="https://cdn.jsdmirror.com/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/comic-sample-4koma-multi.jpg"><img src="https://cdn.jsdmirror.com/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/comic-sample-4koma-multi.jpg" width="260" alt="日系四格多角色示例（真实成品）"></a> | <a href="https://cdn.jsdmirror.com/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/comic-sample-watercolor.jpg"><img src="https://cdn.jsdmirror.com/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/comic-sample-watercolor.jpg" width="260" alt="水彩绘本多格示例（真实成品）"></a> |
+| <a href="https://cdn.jsdelivr.net/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/comic-sample-chibi.jpg"><img src="https://cdn.jsdelivr.net/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/comic-sample-chibi.jpg" width="260" alt="Q版萌系多格示例（真实成品）"></a> | <a href="https://cdn.jsdelivr.net/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/comic-sample-4koma-multi.jpg"><img src="https://cdn.jsdelivr.net/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/comic-sample-4koma-multi.jpg" width="260" alt="日系四格多角色示例（真实成品）"></a> | <a href="https://cdn.jsdelivr.net/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/comic-sample-watercolor.jpg"><img src="https://cdn.jsdelivr.net/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/comic-sample-watercolor.jpg" width="260" alt="水彩绘本多格示例（真实成品）"></a> |
 
 | 像素RPG冒险日志 | 手账拍立得日记 | 美式黄金时代漫画 |
 |:--:|:--:|:--:|
-| <a href="https://cdn.jsdmirror.com/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/comic-sample-pixel-rpg.jpg"><img src="https://cdn.jsdmirror.com/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/comic-sample-pixel-rpg.jpg" width="260" alt="像素RPG冒险日志示例（真实成品）"></a> | <a href="https://cdn.jsdmirror.com/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/comic-sample-scrapbook.jpg"><img src="https://cdn.jsdmirror.com/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/comic-sample-scrapbook.jpg" width="260" alt="手账拍立得日记示例（真实成品）"></a> | <a href="https://cdn.jsdmirror.com/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/comic-sample-classic-comic.jpg"><img src="https://cdn.jsdmirror.com/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/comic-sample-classic-comic.jpg" width="260" alt="美式黄金时代漫画示例（真实成品）"></a> |
+| <a href="https://cdn.jsdelivr.net/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/comic-sample-pixel-rpg.jpg"><img src="https://cdn.jsdelivr.net/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/comic-sample-pixel-rpg.jpg" width="260" alt="像素RPG冒险日志示例（真实成品）"></a> | <a href="https://cdn.jsdelivr.net/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/comic-sample-scrapbook.jpg"><img src="https://cdn.jsdelivr.net/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/comic-sample-scrapbook.jpg" width="260" alt="手账拍立得日记示例（真实成品）"></a> | <a href="https://cdn.jsdelivr.net/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/comic-sample-classic-comic.jpg"><img src="https://cdn.jsdelivr.net/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/comic-sample-classic-comic.jpg" width="260" alt="美式黄金时代漫画示例（真实成品）"></a> |
 
 | 蒸汽朋克发明家手稿 | 废土生存电台日志 | 更多风格持续增补 |
 |:--:|:--:|:--:|
-| <a href="https://cdn.jsdmirror.com/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/comic-sample-steampunk-blueprint.jpg"><img src="https://cdn.jsdmirror.com/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/comic-sample-steampunk-blueprint.jpg" width="260" alt="蒸汽朋克发明家手稿示例（真实成品）"></a> | <a href="https://cdn.jsdmirror.com/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/comic-sample-wasteland-radio.jpg"><img src="https://cdn.jsdmirror.com/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/comic-sample-wasteland-radio.jpg" width="260" alt="废土生存电台日志示例（真实成品）"></a> | <sub>更多风格示例后续增补</sub> |
+| <a href="https://cdn.jsdelivr.net/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/comic-sample-steampunk-blueprint.jpg"><img src="https://cdn.jsdelivr.net/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/comic-sample-steampunk-blueprint.jpg" width="260" alt="蒸汽朋克发明家手稿示例（真实成品）"></a> | <a href="https://cdn.jsdelivr.net/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/comic-sample-wasteland-radio.jpg"><img src="https://cdn.jsdelivr.net/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/comic-sample-wasteland-radio.jpg" width="260" alt="废土生存电台日志示例（真实成品）"></a> | <sub>更多风格示例后续增补</sub> |
 
 ### 3. 统计与数据
 
-![统计与数据](https://cdn.jsdmirror.com/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/webui/webui-stats-dark.png)
+![统计与数据](https://cdn.jsdelivr.net/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/webui/webui-stats-dark.png)
 
 - 今日概览（今日报告 / 最近生成 / 今日消息，含多天与周报计数）+ 48h / 7 / 14 / 30 天消息与报告趋势。
 - **Token 审计**：总 / 输入 / 输出 / 调用次数 / 区间总花费 / 成功率 / 活跃群；趋势支持**折线 / 堆叠柱 / 表格**三态（柱状 Token 模式带输入 / 输出图例与悬停明细，零值日显示小柱）；**模型 / 任务模块 / 按报告类型 / 花费**占比饼图。Token 数据全部来自本插件 LLM 调用账本（`llm_usage.json`，近 30 天），不含宿主其他模块消耗；花费取自宿主对本插件调用的逐次计费记录，按宿主模型配置单价（含分时 / 缓存价）估算，非实际账单金额。
@@ -186,9 +186,9 @@
 
 | 风格 | 明 | 暗 |
 |:--:|:--:|:--:|
-| modern | ![modern 明](https://cdn.jsdmirror.com/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@10989fd/assets/previews/webui/theme-modern-light.png) | ![modern 暗](https://cdn.jsdmirror.com/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@10989fd/assets/previews/webui/theme-modern-dark.png) |
+| modern | ![modern 明](https://cdn.jsdelivr.net/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/webui/theme-modern-light.png) | ![modern 暗](https://cdn.jsdelivr.net/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/webui/theme-modern-dark.png) |
 | 千禧 | ![千禧 明](https://cdn.jsdelivr.net/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/webui/theme-millennium-light-1115.png) | ![千禧 暗](https://cdn.jsdelivr.net/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/webui/theme-millennium-dark-1115.png) |
-| 未来复古 | ![未来复古 明](https://cdn.jsdmirror.com/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@10989fd/assets/previews/webui/theme-retro-light.png) | ![未来复古 暗](https://cdn.jsdmirror.com/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@10989fd/assets/previews/webui/theme-retro-dark.png) |
+| 未来复古 | ![未来复古 明](https://cdn.jsdelivr.net/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/webui/theme-retro-light.png) | ![未来复古 暗](https://cdn.jsdelivr.net/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/previews/webui/theme-retro-dark.png) |
 
 ---
 
@@ -345,7 +345,7 @@ flowchart TD
     <td align="center" width="50%">
       <br/>
       <b>🐧 QQ 交流与插件测试群</b><br/><br/>
-      <img src="https://cdn.jsdmirror.com/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/readme/qq-group-qr.webp" width="210" alt="QQ 交流与插件测试群 556461602"><br/><br/>
+      <img src="https://cdn.jsdelivr.net/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/assets/readme/qq-group-qr.webp" width="210" alt="QQ 交流与插件测试群 556461602"><br/><br/>
       群号：<code>556461602</code><br/>
       <sub>插件使用交流 · 配置答疑 · 新版合成测试体验</sub>
       <br/><br/>
@@ -380,5 +380,5 @@ flowchart TD
 - **本移植版**：MIT License, Copyright (c) 2026 NetaJuutilainenP
 
 > [!NOTE]
-> 完整逐项第三方许可见 [`THIRD-PARTY-NOTICES.md`](https://cdn.jsdmirror.com/gh/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis@main/THIRD-PARTY-NOTICES.md)。  
+> 完整逐项第三方许可见 [`THIRD-PARTY-NOTICES.md`](https://github.com/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis/blob/main/THIRD-PARTY-NOTICES.md)。  
 > 上游代码与 12 套移植模板：**MIT**；本仓原创 `bluefish` 模板代码：**MIT**；`deepseek_maid` 角色美术：**CC BY-NC-SA 4.0**（署名链：上善无形 / ZipZipPipe / StuGRua）；`bluefish` 鲸鱼娘同人插画素材沿用非商业同人使用约定；`atri` / `bluearchive` / `hatsunemiku` / `maria` 角色 IP 归原作者，本项目与上游一样属非商业同人使用。

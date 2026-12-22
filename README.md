@@ -10,7 +10,7 @@
 
   <!-- Badges -->
   <p>
-    <img src="https://img.shields.io/badge/Version-1.8.2-3d7bfb?style=flat-square&labelColor=1e293b" alt="Version 1.8.2">
+    <img src="https://img.shields.io/badge/Version-1.8.3-3d7bfb?style=flat-square&labelColor=1e293b" alt="Version 1.8.3">
     <img src="https://img.shields.io/badge/MaiBot-%3E%3D1.3.19-2f6bf0?style=flat-square&labelColor=1e293b" alt="MaiBot >= 1.3.19">
     <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-22c55e?style=flat-square&labelColor=1e293b" alt="License: MIT"></a>
     <img src="https://img.shields.io/github/stars/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis?label=Stars&color=eab308&style=flat-square&labelColor=1e293b" alt="Stars">
@@ -20,7 +20,7 @@
   <p>
     每天自动生成群聊图文日报：<b>高光话题</b> · <b>神人称号</b> · <b>金句宝藏瓶</b> · <b>聊天质量锐评</b><br/>
     支持 <b>多天汇总与定时周报</b>、<b>单日 / 多天漫画</b>、<b>WebUI 控制台</b>、<b>LLM 原生工具</b> 与 <b>自动上传 QQ 群相册</b><br/>
-    <sub>移植重构自 AstrBot 插件 <a href="https://github.com/SXP-Simon/astrbot_plugin_qq_group_daily_analysis">astrbot_plugin_qq_group_daily_analysis</a>（MIT）· 当前版本 <b>1.8.2</b></sub>
+    <sub>移植重构自 AstrBot 插件 <a href="https://github.com/SXP-Simon/astrbot_plugin_qq_group_daily_analysis">astrbot_plugin_qq_group_daily_analysis</a>（MIT）· 当前版本 <b>1.8.3</b></sub>
   </p>
 
   <!-- Quick Navigation -->
@@ -237,7 +237,8 @@
 |---|---|
 | 四类分析开关 / 最大话题·称号·金句数 | 板块开关与上限 |
 | 生成日报最低消息数 | 低于此数不发（默认 150） |
-| 统计机器人自身发言 | **默认关闭**；开启后重建 24h 数据时纳入机器人自己的发言（只放开机器人过滤，命令 / 转发仍过滤；纳入 ≠ 必被选中；旧报告不自动变） |
+| 统计机器人自身发言 | **默认关闭**（全局默认值）；开启后重建 24h 数据与多天拉库时纳入机器人自己的发言（只放开机器人过滤，命令 / 转发仍过滤；纳入 ≠ 必被选中；旧报告不自动变） |
+| 按群统计机器人发言 | 支持三态覆盖：每行 `群号=开` 或 `群号=关`（也支持 `on`/`off`、`true`/`false`、`1`/`0`），未列出的群跟随上方总开关；可在报告库「按群日报管理」页面直接切换，与设置页双向同步 |
 | 人格标签展示模式 | `sbti` 整活 / `mbti` 标准 / `acgti` 二次元 |
 | 分析用模型任务名 / LLM 全局并发上限 | 默认 `auto`；并发闸门防限流 |
 

@@ -124,10 +124,11 @@
       <div class="section-heading"><h3>按群日报管理</h3><span id="cfg-state" class="muted">—</span></div>
       <div class="fields">
         <label>默认日报主题<select id="cfg-theme" disabled></select></label>
+        <label>默认统计机器人发言<select id="cfg-bot-msg" disabled><option value="off">关闭（默认）</option><option value="on">开启</option></select></label>
         <label>添加群聊<select id="cfg-add-group" disabled><option value="">选择群聊</option></select></label>
         <button id="cfg-add" type="button" disabled>添加并开启日报</button>
       </div>
-      <p class="hint">候选来自 Maibot 已有对话的群聊（自带白名单过滤），已开启的不再出现；未按群管理时全部已知群都算开启，先暂停某个群才会腾出候选。开关即改即存：暂停=不再自动生成（统计照常、主题配置保留）；删除=移出白名单（连统计一起停）并清掉该群配置。首次操作会把「全部活跃群」固化为显式名单，此后新增群默认暂停。与插件设置页双向同步。</p>
+      <p class="hint">候选来自 Maibot 已有对话的群聊（自带白名单过滤），已开启的不再出现；未按群管理时全部已知群都算开启，先暂停某个群才会腾出候选。开关即改即存：暂停=不再自动生成（统计照常、主题配置保留）；「含Bot发言」默认跟随上方总开关，也可为单个群单独选「开启」或「关闭」；删除=移出白名单（连统计一起停）并清掉该群的主题与机器人发言覆盖配置。首次操作会把「全部活跃群」固化为显式名单，此后新增群默认暂停。与插件设置页双向同步。</p>
       <div id="cfg-theme-list" class="tasks"><p class="empty">正在连接…</p></div>
     </section>
 
@@ -327,7 +328,7 @@
         const map = {};
         for (const raw of String(text || '').split(/\r?\n/)) {
           const line = raw.trim();
-          if (!line) continue;
+          if (!line || line.startsWith('#')) continue;
           const sep = ['=', '：', ':', '\t', ' '].find(ch => line.includes(ch));
           if (!sep) continue;
           const gid = line.slice(0, line.indexOf(sep)).trim();
@@ -339,6 +340,20 @@
 
       function serializeGroupMap(map) {
         return Object.keys(map).sort().filter(gid => map[gid]).map(gid => `${gid}=${map[gid]}`).join('\n');
+      }
+
+      function normalizeBoolOverride(raw) {
+        const val = String(raw || '').trim().toLowerCase();
+        if (['true', '1', 'on', 'yes', 'y', '开', '开启', '是', '启用'].includes(val)) return 'on';
+        if (['false', '0', 'off', 'no', 'n', '关', '关闭', '否', '停用'].includes(val)) return 'off';
+        return '';
+      }
+
+      function serializeBoolGroupMap(map) {
+        return Object.keys(map).sort()
+          .filter(gid => map[gid] === 'on' || map[gid] === 'off')
+          .map(gid => `${gid}=${map[gid] === 'on' ? '开' : '关'}`)
+          .join('\n');
       }
 
       let themeMapStamp = null;
@@ -354,6 +369,13 @@
       function renderDailyGroups(groups, view) {
         const container = $('cfg-theme-list');
         const themeMap = parseGroupMapText(view.theme_by_group);
+        const rawBotMap = parseGroupMapText(view.include_bot_messages_by_group);
+        const botMap = {};
+        for (const [k, v] of Object.entries(rawBotMap)) {
+          const norm = normalizeBoolOverride(v);
+          if (norm) botMap[k] = norm;
+        }
+        const botDefaultOn = Boolean(view.include_bot_messages);
         const listed = parseIdList(view.daily_report_groups);
         const managed = listed.length > 0; // 空=未按群管理：全部活跃群开启（旧语义）
         state.chatWhitelist = typeof view.chat_whitelist === 'string' ? view.chat_whitelist : '';
@@ -364,10 +386,10 @@
         const knownIds = new Set(known.map(g => g.gid));
         state.dailyList.knownIds = [...knownIds];
         const isOn = gid => (managed ? listed.includes(gid) : knownIds.has(gid));
-        const stale = [...new Set([...listed, ...Object.keys(themeMap)])].filter(gid => !knownIds.has(gid))
+        const stale = [...new Set([...listed, ...Object.keys(themeMap), ...Object.keys(botMap)])].filter(gid => !knownIds.has(gid))
           .map(gid => ({ gid, name: `${gid}（未活跃）` }));
         const rows = [...known, ...stale];
-        const stamp = JSON.stringify([rows.map(r => [r.gid, r.name]), themeMap, listed, managed, themeEntries.filter(item => object(item) && item.key).map(item => item.key)]);
+        const stamp = JSON.stringify([rows.map(r => [r.gid, r.name]), themeMap, botDefaultOn, botMap, listed, managed, themeEntries.filter(item => object(item) && item.key).map(item => item.key)]);
         if (stamp === themeMapStamp || container.querySelector('select:focus')) return; // 数据没变或正在操作，跳过重建
         themeMapStamp = stamp;
         const onCount = rows.filter(r => isOn(r.gid)).length;
@@ -397,12 +419,20 @@
             ...themeEntries.filter(item => object(item) && item.key).map(item => new Option(item.label, item.key)));
           if (themeMap[gid] && !themeEntries.some(item => object(item) && item.key === themeMap[gid])) select.append(new Option(themeMap[gid], themeMap[gid]));
           select.value = themeMap[gid] || '';
+          const botSelect = document.createElement('select');
+          botSelect.setAttribute('aria-label', `${name} 统计机器人发言`);
+          botSelect.append(
+            new Option(`跟随默认（${botDefaultOn ? '开' : '关'}）`, ''),
+            new Option('开启', 'on'),
+            new Option('关闭', 'off'),
+          );
+          botSelect.value = botMap[gid] || '';
           const del = document.createElement('button');
           del.type = 'button';
           del.className = 'danger';
           del.textContent = '删除';
           del.setAttribute('aria-label', `删除群 ${name}`);
-          line.append('日报', toggle, '主题', select, del);
+          line.append('日报', toggle, '主题', select, '含Bot发言', botSelect, del);
           copy.append(line);
           row.append(copy);
           row.append(element('span', isOn(gid) ? '开启' : '暂停', isOn(gid) ? 'badge ok' : 'badge'));
@@ -415,6 +445,11 @@
             const next = { ...themeMap };
             if (select.value) next[gid] = select.value; else delete next[gid];
             saveParam(`保存 ${name} 日报主题`, 'theme_by_group', serializeGroupMap(next));
+          });
+          botSelect.addEventListener('change', () => {
+            const next = { ...botMap };
+            if (botSelect.value) next[gid] = botSelect.value; else delete next[gid];
+            saveParam(`保存 ${name} 统计机器人发言`, 'include_bot_messages_by_group', serializeBoolGroupMap(next), 'analysis');
           });
           del.addEventListener('click', async () => {
             const setD = new Set(managed ? listed : knownIds);
@@ -429,6 +464,11 @@
               delete next[gid];
               await performAction('config_save', { section: 'report', key: 'theme_by_group', value: serializeGroupMap(next) }, `清除群 ${name} 的主题指定`);
             }
+            if (botMap[gid]) {
+              const next = { ...botMap };
+              delete next[gid];
+              await performAction('config_save', { section: 'analysis', key: 'include_bot_messages_by_group', value: serializeBoolGroupMap(next) }, `清除群 ${name} 的机器人发言覆盖`);
+            }
           });
           return row;
         }));
@@ -441,18 +481,23 @@
           theme.replaceChildren(...themeEntries.filter(item => object(item) && item.key).map(item => new Option(item.label, item.key)));
           theme.value = [...theme.options].some(option => option.value === wanted) ? wanted : '';
         }
+        const botMsg = $('cfg-bot-msg');
+        if (document.activeElement !== botMsg) {
+          botMsg.value = view.include_bot_messages ? 'on' : 'off';
+        }
         renderDailyGroups(overviewGroups, view);
         syncReportParamsControls();
       }
 
       function syncReportParamsControls() {
         const locked = !state.ready || state.actionBusy;
-        for (const id of ['cfg-theme', 'cfg-add-group', 'cfg-add']) $(id).disabled = locked;
+        for (const id of ['cfg-theme', 'cfg-bot-msg', 'cfg-add-group', 'cfg-add']) $(id).disabled = locked;
         for (const select of document.querySelectorAll('#cfg-theme-list select')) select.disabled = locked;
       }
 
-      const saveParam = (label, key, value) => { void performAction('config_save', { section: 'report', key, value }, label); };
+      const saveParam = (label, key, value, section = 'report') => { void performAction('config_save', { section, key, value }, label); };
       $('cfg-theme').addEventListener('change', () => saveParam('保存默认日报主题', 'daily_theme', $('cfg-theme').value));
+      $('cfg-bot-msg').addEventListener('change', () => saveParam('保存默认统计机器人发言开关', 'include_bot_messages', $('cfg-bot-msg').value, 'analysis'));
       $('cfg-add').addEventListener('click', async () => {
         const gid = $('cfg-add-group').value;
         if (!gid) { notice('没有可添加的群聊：全部已知群均已开启（未按群管理时先暂停某个群，或等新群出现）。', true); return; }

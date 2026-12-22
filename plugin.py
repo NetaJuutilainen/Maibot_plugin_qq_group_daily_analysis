@@ -564,7 +564,7 @@ class PluginSectionConfig(PluginConfigBase):
     __ui_order__ = 0
 
     enabled: bool = Field(default=True, description="是否启用插件")
-    config_version: str = Field(default="1.4.0", description="配置文件版本号（1.4.0：加入 multi_day、multi_day_advanced 与 llm_tools_enabled）")
+    config_version: str = Field(default="1.5.0", description="配置文件版本号（1.5.0：加入 analysis.include_bot_messages_by_group 按群覆盖）")
 
 
 class ReportSectionConfig(PluginConfigBase):
@@ -651,7 +651,22 @@ class AnalysisConfig(PluginConfigBase):
     max_golden_quotes: int = Field(default=3, description="单日最大金句数量 (1~10)", ge=1, le=10)
     max_sample_messages: int = Field(default=200, description="日报采样消息条数上限 (10~1000)", ge=10, le=1000)
     include_bot_messages: bool = Field(
-        default=False, description="统计机器人自身发言（计入话题、称号、金句和消息统计）"
+        default=False,
+        description="全局默认是否统计机器人自身发言（计入话题、称号、金句和消息统计；可被下方按群配置覆盖）",
+        json_schema_extra={
+            "label": "统计机器人自身发言",
+            "hint": "全局默认值（默认关闭）。开启后，日报/多天/周报从宿主数据库读取机器人已保存的发言；可在下方「按群统计机器人发言」或报告库页面为单个群单独开启或关闭",
+        },
+    )
+    include_bot_messages_by_group: str = Field(
+        default="",
+        description="按群覆盖是否统计机器人自身发言，每行「群号=开」或「群号=关」；未填写的群跟随上方总开关",
+        json_schema_extra={
+            "label": "按群统计机器人发言",
+            "hint": "每行「群号=开」或「群号=关」（也支持 on/off、true/false、1/0），优先于上方总开关；留空或未列出的群跟随总开关",
+            "rows": 4,
+            "placeholder": "123456789=开\n987654321=关",
+        },
     )
     min_messages_threshold: int = Field(default=10, description="生成日报的最低消息数", ge=1)
     show_report_caption: bool = Field(default=True, description="日报图片前是否附带提示文字")
@@ -1104,7 +1119,7 @@ class GroupDailyAnalysisPlugin(MaiBotPlugin):
 
         user_info = message_info.get("user_info", {})
         user_id = str(user_info.get("user_id") or "")
-        if not user_id or (self._is_self(message) and not self._cfg().analysis.include_bot_messages):
+        if not user_id or (self._is_self(message) and not self._include_bot_messages_for(group_id)):
             return
 
         stream_id = str(message.get("session_id") or "")
@@ -1440,6 +1455,7 @@ class GroupDailyAnalysisPlugin(MaiBotPlugin):
         return {"saved": True, "message": f"已{'固定' if style else '恢复跟随全局'}：{gid}"}
 
     _CONFIG_EDITABLE: ClassVar[dict[str, frozenset]] = {
+        "analysis": frozenset({"include_bot_messages", "include_bot_messages_by_group"}),
         "comic": frozenset({"storyboard_panels", "comic_caption", "max_wait_seconds",
                             "album_upload_enabled", "album_name_by_group", "groups"}),
         "report": frozenset({"daily_theme", "theme_by_group", "daily_report_groups", "chat_whitelist"}),
@@ -1827,7 +1843,15 @@ class GroupDailyAnalysisPlugin(MaiBotPlugin):
             "max_user_titles": {"label": "最大称号数", "ui_type": "number", "min": 1, "max": 10},
             "max_golden_quotes": {"label": "最大金句数", "ui_type": "number", "min": 1, "max": 10},
             "max_sample_messages": {"label": "日报采样条数上限", "ui_type": "number", "min": 10, "max": 1000},
-            "include_bot_messages": {"label": "统计机器人自身发言", "ui_type": "switch", "hint": "开启后，日报从宿主数据库读取机器人已保存的发言；默认关闭以保留原统计口径"},
+            "include_bot_messages": {"label": "统计机器人自身发言", "ui_type": "switch", "default": False, "hint": "全局默认值（默认关闭）。开启后，日报/多天/周报从宿主数据库读取机器人已保存的发言；可在下方「按群统计机器人发言」或报告库页面为单个群单独开启或关闭"},
+            "include_bot_messages_by_group": {
+                "label": "按群统计机器人发言",
+                "ui_type": "textarea",
+                "default": "",
+                "rows": 4,
+                "placeholder": "123456789=开\n987654321=关",
+                "hint": "每行「群号=开」或「群号=关」（也支持 on/off、true/false、1/0），优先于上方总开关；留空或未列出的群跟随总开关",
+            },
             "min_messages_threshold": {"label": "生成日报最低消息数", "ui_type": "number", "min": 1},
             "show_report_caption": {"label": "日报图片前附带提示文字", "ui_type": "switch"},
             "output_format": {"label": "日报输出形态", "ui_type": "select", "choices": ["image", "html"], "hint": "image=渲染成图片（默认）；html=直接上传 HTML 文件到群文件，零渲染开销（需协议端 HTTP API 地址/令牌，NapCat 与 SnowLuma 通用）"},
@@ -2152,18 +2176,19 @@ class GroupDailyAnalysisPlugin(MaiBotPlugin):
         except (TypeError, ValueError):
             return 0
 
-    async def _rebuild_day_from_db(self, stream_id: str, day: str) -> None:
+    async def _rebuild_day_from_db(self, stream_id: str, day: str, group_id: str = "") -> None:
         """用宿主数据库「生成时刻往前 24 小时」的消息重建当天统计桶（对齐 AstrBot 滚动 24h 口径）。
 
         覆盖 users/total/hours/sample/quotes 全部维度；拉取失败或为空时不触碰现有数据。
         """
         end_time = time.time()
         start_time = end_time - 24 * 3600
+        include_bot = self._include_bot_messages_for(group_id, stream_id)
         try:
             resp = await self.ctx.call_capability(
                 "message.get_by_time_in_chat",
                 chat_id=stream_id, start_time=start_time, end_time=end_time,
-                limit=0, filter_mai=not self._cfg().analysis.include_bot_messages, filter_command=True,
+                limit=0, filter_mai=not include_bot, filter_command=True,
                 timeout_ms=20000,
             )
         except Exception as exc:
@@ -2266,6 +2291,8 @@ class GroupDailyAnalysisPlugin(MaiBotPlugin):
             del fresh["sample"][: len(fresh["sample"]) - acfg.max_sample_messages]
 
         chat = self._stats["chats"].setdefault(stream_id, {"name": "", "days": {}, "last_daily": ""})
+        if group_id and not chat.get("group_id"):
+            chat["group_id"] = str(group_id)
         # 重建路径同样补平台上下文，供 chat.get_avatar 定位头像适配器
         for key in ("platform", "account_id", "scope"):
             value = chat_meta.get(key, "")
@@ -3396,6 +3423,40 @@ class GroupDailyAnalysisPlugin(MaiBotPlugin):
         return default if default in THEME_REGISTRY else "atri"
 
     @staticmethod
+    def _parse_bool_override(raw: Any) -> bool | None:
+        """解析按群布尔覆盖值；无法识别时返回 None（回落全局默认值）。"""
+        val = str(raw or "").strip().lower()
+        if val in {"true", "1", "on", "yes", "y", "开", "开启", "是", "启用"}:
+            return True
+        if val in {"false", "0", "off", "no", "n", "关", "关闭", "否", "停用"}:
+            return False
+        return None
+
+    def _resolve_group_bool(self, default: bool, map_text: Any, group_id: str) -> bool:
+        """三态按群开关解析：该群显式配置（开/关） > 全局默认开关。"""
+        gid = str(group_id or "").strip()
+        if gid:
+            raw = self._parse_group_map(map_text).get(gid)
+            parsed = self._parse_bool_override(raw)
+            if parsed is not None:
+                return parsed
+        return bool(default)
+
+    def _group_id_for_stream(self, stream_id: str) -> str:
+        chat = (self._stats.get("chats") or {}).get(str(stream_id or ""))
+        return str(chat.get("group_id") or "").strip() if isinstance(chat, dict) else ""
+
+    def _include_bot_messages_for(self, group_id: str = "", stream_id: str = "") -> bool:
+        """判定某群是否纳入机器人自身发言（按群覆盖优先于全局默认）。"""
+        acfg = self._cfg().analysis
+        gid = str(group_id or "").strip() or (self._group_id_for_stream(stream_id) if stream_id else "")
+        return self._resolve_group_bool(
+            bool(getattr(acfg, "include_bot_messages", False)),
+            getattr(acfg, "include_bot_messages_by_group", ""),
+            gid,
+        )
+
+    @staticmethod
     def _extract_album_list(payload: Any) -> list:
         """兼容多种 NapCat 响应的相册列表提取（对齐原版 extract_list）。"""
         if isinstance(payload, dict):
@@ -3838,6 +3899,8 @@ class GroupDailyAnalysisPlugin(MaiBotPlugin):
             "themes": [{"key": key, "label": value["label"]} for key, value in THEME_REGISTRY.items()],
             "config_view": {"daily_theme": str(self.config.report.daily_theme),
                             "theme_by_group": str(self.config.report.theme_by_group or ""),
+                            "include_bot_messages": bool(self._cfg().analysis.include_bot_messages),
+                            "include_bot_messages_by_group": str(self._cfg().analysis.include_bot_messages_by_group or ""),
                             "daily_report_groups": str(self.config.report.daily_report_groups or ""),
                             "chat_whitelist": str(self.config.report.chat_whitelist or ""),
                             "analysis_persona_mode": str(self.config.prompts.analysis_persona_mode or "text"),
@@ -3957,7 +4020,7 @@ class GroupDailyAnalysisPlugin(MaiBotPlugin):
             async def generate(state):
                 if day == date.today().isoformat():
                     state["stage"] = "重建过去 24 小时统计"
-                    await self._rebuild_day_from_db(stream_id, day)
+                    await self._rebuild_day_from_db(stream_id, day, group_id)
                 state["stage"] = "分析、渲染并发送"
                 return await self._generate_daily_and_send(
                     stream_id, day, theme,
@@ -5251,15 +5314,16 @@ class GroupDailyAnalysisPlugin(MaiBotPlugin):
         retention = self._eff_retention_days()
         return max(1, min(cfg_max, 90, retention if retention > 0 else 90))
 
-    async def _fetch_slice_from_db(self, stream_id: str, start_ts: float, end_ts: float) -> dict[str, Any]:
+    async def _fetch_slice_from_db(self, stream_id: str, start_ts: float, end_ts: float, group_id: str = "") -> dict[str, Any]:
         """按单天窗口独立查询一次宿主数据库，单日失败只记缺失而不拖垮整个多天任务。"""
         empty = {"failed": True, "total": 0, "users": {}, "hours": [0] * 24,
                  "quotes": [], "candidates": [], "chat_meta": {}}
+        include_bot = self._include_bot_messages_for(group_id, stream_id)
         try:
             resp = await self.ctx.call_capability(
                 "message.get_by_time_in_chat",
                 chat_id=stream_id, start_time=start_ts, end_time=end_ts,
-                limit=0, filter_mai=not self._cfg().analysis.include_bot_messages, filter_command=True,
+                limit=0, filter_mai=not include_bot, filter_command=True,
                 timeout_ms=20000,
             )
         except Exception as exc:
@@ -5350,7 +5414,7 @@ class GroupDailyAnalysisPlugin(MaiBotPlugin):
         async def _ensure_slice(sl: dict[str, Any]) -> dict[str, Any]:
             d = sl["day"]
             if d not in slice_cache:
-                slice_cache[d] = await self._fetch_slice_from_db(stream_id, sl["start_ts"], sl["end_ts"])
+                slice_cache[d] = await self._fetch_slice_from_db(stream_id, sl["start_ts"], sl["end_ts"], group_id)
             return slice_cache[d]
 
         def _merge_context(
@@ -5721,7 +5785,7 @@ class GroupDailyAnalysisPlugin(MaiBotPlugin):
                 job["strategy_label"] = "退回 1 天日报"
                 job["stage"] = "多天策略均失败，自动退回 1 天日报"
             self.ctx.logger.warning("[weekly] 群 %s 多天策略均失败，退回 1 天日报", group_id)
-            await self._rebuild_day_from_db(stream_id, today)
+            await self._rebuild_day_from_db(stream_id, today, group_id)
             return await self._generate_daily_and_send(stream_id, today, theme, mark_sent=mark_sent)
 
         context = res["context"]
@@ -6030,9 +6094,9 @@ class GroupDailyAnalysisPlugin(MaiBotPlugin):
             try:
                 theme = self._theme_for_group(gid)
 
-                async def generate(job, _sid=stream_id, _theme=theme):
+                async def generate(job, _sid=stream_id, _theme=theme, _gid=gid):
                     job["stage"] = "重建过去 24 小时统计"
-                    await self._rebuild_day_from_db(_sid, today)
+                    await self._rebuild_day_from_db(_sid, today, _gid)
                     job["stage"] = "分析、渲染并发送"
                     return await self._generate_daily_and_send(_sid, today, _theme)
 
@@ -6153,9 +6217,9 @@ class GroupDailyAnalysisPlugin(MaiBotPlugin):
             if not weekly_ok and chat.get("last_daily") != today:
                 self.ctx.logger.warning("[weekly] 群 %s 定时周报未完成，自动补发当日日报", gid)
                 try:
-                    async def fallback_daily(job, _sid=stream_id, _theme=theme):
+                    async def fallback_daily(job, _sid=stream_id, _theme=theme, _gid=gid):
                         job["stage"] = "周报失败，补发当日日报（重建统计）"
-                        await self._rebuild_day_from_db(_sid, today)
+                        await self._rebuild_day_from_db(_sid, today, _gid)
                         job["stage"] = "周报失败，补发当日日报（渲染发送）"
                         return await self._generate_daily_and_send(_sid, today, _theme, mark_sent=True)
 
@@ -6614,7 +6678,7 @@ class GroupDailyAnalysisPlugin(MaiBotPlugin):
         if whitelist is not None and gid not in whitelist:
             return "本群不在白名单中，无法触发分析。"
         day = date.today().strftime("%Y-%m-%d")
-        await self._rebuild_day_from_db(stream_id, day)
+        await self._rebuild_day_from_db(stream_id, day, gid)
         total = self._day_total(stream_id, day)
         minimum = self._cfg().analysis.min_messages_threshold
         if total < minimum:
@@ -6701,7 +6765,7 @@ class GroupDailyAnalysisPlugin(MaiBotPlugin):
 
         if days == 1:
             # 1 天路径完全保持原逻辑不变
-            await self._rebuild_day_from_db(stream_id, day)
+            await self._rebuild_day_from_db(stream_id, day, _gid)
             total = self._day_total(stream_id, day)
             _min_msgs = self._cfg().analysis.min_messages_threshold
             if total < _min_msgs:

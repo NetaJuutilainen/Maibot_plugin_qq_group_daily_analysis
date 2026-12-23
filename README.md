@@ -10,7 +10,7 @@
 
   <!-- Badges -->
   <p>
-    <img src="https://img.shields.io/badge/Version-1.8.3-3d7bfb?style=flat-square&labelColor=1e293b" alt="Version 1.8.3">
+    <img src="https://img.shields.io/badge/Version-1.8.4-3d7bfb?style=flat-square&labelColor=1e293b" alt="Version 1.8.4">
     <img src="https://img.shields.io/badge/MaiBot-%3E%3D1.3.19-2f6bf0?style=flat-square&labelColor=1e293b" alt="MaiBot >= 1.3.19">
     <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-22c55e?style=flat-square&labelColor=1e293b" alt="License: MIT"></a>
     <img src="https://img.shields.io/github/stars/NetaJuutilainen/Maibot_plugin_qq_group_daily_analysis?label=Stars&color=eab308&style=flat-square&labelColor=1e293b" alt="Stars">
@@ -20,7 +20,7 @@
   <p>
     每天自动生成群聊图文日报：<b>高光话题</b> · <b>神人称号</b> · <b>金句宝藏瓶</b> · <b>聊天质量锐评</b><br/>
     支持 <b>多天汇总与定时周报</b>、<b>单日 / 多天漫画</b>、<b>WebUI 控制台</b>、<b>LLM 原生工具</b> 与 <b>自动上传 QQ 群相册</b><br/>
-    <sub>移植重构自 AstrBot 插件 <a href="https://github.com/SXP-Simon/astrbot_plugin_qq_group_daily_analysis">astrbot_plugin_qq_group_daily_analysis</a>（MIT）· 当前版本 <b>1.8.3</b></sub>
+    <sub>移植重构自 AstrBot 插件 <a href="https://github.com/SXP-Simon/astrbot_plugin_qq_group_daily_analysis">astrbot_plugin_qq_group_daily_analysis</a>（MIT）· 当前版本 <b>1.8.4</b></sub>
   </p>
 
   <!-- Quick Navigation -->
@@ -212,7 +212,7 @@
 
 | 工具 | 说明 |
 |---|---|
-| `group_daily_report_lookup` | 自然语言查历史报告（支持今天 / 昨天 / N 天前 / 日期 / 周报 / 多天汇总 + 群名 / 群号），只读返回紧凑 Markdown，ID 脱敏、40000 字截断，**0 额外模型额度** |
+| `group_daily_report_lookup` | 自然语言查历史报告（支持今天 / 昨天 / N 天前 / 日期 / 周报 / 多天汇总），普通成员仅限查当前群，跨群或私聊查询仅限已显式配置的命令管理员；只读返回紧凑 Markdown，ID 脱敏、40000 字截断，**0 额外模型额度** |
 | `group_daily_analysis_trigger` | 管理员异步触发本群日报：受理即返回凭证，后台完成后自动发群；普通成员被引导改用查报告 |
 
 ---

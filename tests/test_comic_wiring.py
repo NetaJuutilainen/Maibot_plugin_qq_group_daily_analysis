@@ -340,14 +340,73 @@ class ComicWiringTest(unittest.IsolatedAsyncioTestCase):
 
     async def test_tool_get_report_markdown_desensitizes_and_slides(self):
         self.save_daily()
-        md = await self.p.tool_get_report(group='123', date='今天')
+        md = await self.p.tool_get_report(group='123', date='今天', group_id='123')
         self.assertIn('日报', md)
         self.assertIn('小明', md)
         self.assertNotIn('[10001]', md)
         # 未来日期回滑到最近一份存档
-        md2 = await self.p.tool_get_report(group='测试群', date='2099-01-01')
+        md2 = await self.p.tool_get_report(group='测试群', date='2099-01-01', group_id='123')
         self.assertIn('日报', md2)
-        self.assertIn('未找到匹配的群', await self.p.tool_get_report(group='不存在的群'))
+        self.p._report_cfg().command_admins = '999'
+        self.assertIn('未找到匹配的群', await self.p.tool_get_report(group='不存在的群', user_id='999', group_id='123'))
+
+    async def test_tool_get_report_cross_group_and_dm_permission_boundary(self):
+        self.save_daily()
+        self.p._stats['chats']['secret-stream'] = {
+            'group_id': '456', 'name': '隐私群', 'last_daily': '',
+            'days': {DAY: {'total': 30, 'users': {}, 'sample': [], 'hours': [0] * 24}},
+        }
+        secret_analysis = {
+            'topics': [{'topic': '绝密话题', 'contributors': ['20002'], 'detail': '仅供本群查看'}],
+            'titles': [{'user_id': '20002', 'name': '小红', 'title': '保密官'}],
+            'quotes': [{'sender': '小红', 'content': '秘密金句'}],
+        }
+        self.p._report_store.save('456', DAY, png_base64(), '<html>secret</html>',
+                                  {'group_name': '隐私群', 'theme': 'atri', 'message_count': 30,
+                                   'analysis': secret_analysis})
+
+        # 1) command_admins 留空（默认）时：普通群成员仅可查本群，跨群/私聊一律拒绝
+        self.p._report_cfg().command_admins = ''
+        for grp in ('', '123', '测试群'):
+            md = await self.p.tool_get_report(group=grp, date='今天', group_id='123', user_id='1')
+            self.assertIn('测试群', md)
+            self.assertNotIn('绝密话题', md)
+        for blocked_grp in ('456', '隐私群'):
+            denied = await self.p.tool_get_report(group=blocked_grp, date='今天', group_id='123', user_id='1')
+            self.assertIn('仅可查询当前群聊', denied)
+            self.assertNotIn('绝密话题', denied)
+            self.assertNotIn('保密官', denied)
+        dm_denied = await self.p.tool_get_report(group='123', date='今天', user_id='1')
+        self.assertIn('私聊', dm_denied)
+        self.assertNotIn('测试群 日报', dm_denied)
+
+        # 2) 显式配置 command_admins 后：管理员（含 qq: 前缀）可跨群/私聊查询，普通成员仍被拒
+        self.p._report_cfg().command_admins = '999'
+        for admin_uid in ('999', 'qq:999'):
+            cross_by_id = await self.p.tool_get_report(group='456', date='今天', group_id='123', user_id=admin_uid)
+            self.assertIn('绝密话题', cross_by_id)
+            cross_by_name = await self.p.tool_get_report(group='隐私群', date='今天', group_id='123', user_id=admin_uid)
+            self.assertIn('秘密金句', cross_by_name)
+        dm_admin = await self.p.tool_get_report(group='隐私群', date='今天', user_id='999')
+        self.assertIn('绝密话题', dm_admin)
+        dm_admin_empty = await self.p.tool_get_report(group='', date='今天', user_id='999')
+        self.assertIn('请提供要查询的群号或群名关键词', dm_admin_empty)
+        self.assertIn('仅可查询当前群聊',
+                      await self.p.tool_get_report(group='456', date='今天', group_id='123', user_id='1'))
+        self.assertIn('私聊', await self.p.tool_get_report(group='123', date='今天', user_id='1'))
+
+        # 3) 本群不在白名单时同样禁止查询
+        self.p._report_cfg().chat_whitelist = '456'
+        self.assertIn('不在白名单', await self.p.tool_get_report(group='', date='今天', group_id='123', user_id='1'))
+        self.p._report_cfg().chat_whitelist = ''
+
+        # 4) tool_trigger 拒绝私聊无 group_id，并兼容顶层 group_id 传参
+        self.assertIn('群聊', await self.p.tool_trigger(stream_id='dm-stream', user_id='999'))
+        with patch.object(self.p, '_rebuild_day_from_db', AsyncMock()), \
+                patch.object(self.p, '_day_total', return_value=100):
+            accepted = await self.p.tool_trigger(stream_id='stream', group_id='123', user_id='999')
+        self.assertIn('已受理', accepted)
+        await self.wait_for_operation()
 
     async def test_tool_trigger_admin_gate_and_accept(self):
         self.p._report_cfg().command_admins = '999'

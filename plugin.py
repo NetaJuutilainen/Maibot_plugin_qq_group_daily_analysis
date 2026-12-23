@@ -6562,20 +6562,65 @@ class GroupDailyAnalysisPlugin(MaiBotPlugin):
         return {"cleared": before["bytes"], "message": f"已清理缓存 {before['bytes']} 字节"}
 
     # ------------------------------------------------------------------ LLM 原生工具
-    def _tool_resolve_group(self, group: str, kwargs: dict) -> str | None:
+    def _tool_caller_context(self, kwargs: dict) -> tuple[str, str, str]:
+        """从宿主工具调用 kwargs 提取 (当前群号, 调用者QQ号, stream_id)。
+
+        同时兼容宿主直接顶层传入 group_id/user_id/stream_id 以及 message.message_info 结构，
+        缺省群号时再经 _stats 按 stream_id 反查。
+        """
+        stream_id = str(kwargs.get("stream_id") or kwargs.get("chat_id") or "").strip()
+        msg = kwargs.get("message") if isinstance(kwargs.get("message"), dict) else {}
+        msg_info = msg.get("message_info") if isinstance(msg.get("message_info"), dict) else {}
+        group_info = msg_info.get("group_info") if isinstance(msg_info.get("group_info"), dict) else {}
+        user_info = msg_info.get("user_info") if isinstance(msg_info.get("user_info"), dict) else {}
+        caller_gid = str(kwargs.get("group_id") or group_info.get("group_id") or "").strip()
+        if not caller_gid and stream_id:
+            caller_gid = self._group_id_for_stream(stream_id)
+        raw_uid = str(kwargs.get("user_id") or user_info.get("user_id") or "").strip()
+        caller_uid = raw_uid.removeprefix("qq:").strip()
+        return caller_gid, caller_uid, stream_id
+
+    def _is_explicit_admin(self, user_id: str) -> bool:
+        """仅当显式配置了非空命令管理员名单且调用者在名单内时返回 True（留空一律返回 False）。"""
+        admins = self._admin_ids()
+        uid = str(user_id or "").strip().removeprefix("qq:").strip()
+        return bool(admins and uid and uid in admins)
+
+    def _tool_resolve_group(self, group: str, kwargs: dict) -> tuple[str | None, str]:
+        caller_gid, caller_uid, _ = self._tool_caller_context(kwargs)
+        is_admin = self._is_explicit_admin(caller_uid)
+        whitelist = self._whitelist_ids()
         best = self._best_chats()
-        group = (group or "").strip()
-        if not group:
-            msg = kwargs.get("message") or {}
-            if isinstance(msg, dict):
-                gid = str((msg.get("message_info", {}).get("group_info") or {}).get("group_id") or "")
-                return gid or None
-            return None
-        if group in best:
-            return group
+        req = (group or "").strip()
+
+        if not is_admin:
+            if not caller_gid:
+                return None, "为保护群聊隐私，私聊或非群聊会话仅限已显式配置的命令管理员查询群报告；普通成员请在对应群聊中直接查询本群报告。"
+            if whitelist is not None and caller_gid not in whitelist:
+                return None, "本群不在白名单中，无法查询报告。"
+            if not req:
+                return caller_gid, ""
+            chat = best.get(caller_gid) or {}
+            chat_name = str(chat.get("name") or "").strip()
+            if req == caller_gid or (chat_name and req.casefold() in chat_name.casefold()):
+                return caller_gid, ""
+            return None, "为保护其他群聊隐私，普通成员仅可查询当前群聊的报告；跨群查询需由已配置的命令管理员操作。"
+
+        if not req:
+            if not caller_gid:
+                return None, "私聊查询请提供要查询的群号或群名关键词。"
+            if whitelist is not None and caller_gid not in whitelist:
+                return None, "本群不在白名单中，无法查询报告。"
+            return caller_gid, ""
+        if req in best:
+            return req, ""
         hits = [gid for gid, chat in best.items()
-                if group.casefold() in str(chat.get("name") or "").casefold()]
-        return hits[0] if len(hits) == 1 else None
+                if req.casefold() in str(chat.get("name") or "").casefold()]
+        if len(hits) == 1:
+            return hits[0], ""
+        if len(hits) > 1:
+            return None, "匹配到多个群聊，请提供更准确的群名或完整群号。"
+        return None, "未找到匹配的群，请提供群号或更准确的群名。"
 
     def _tool_resolve_day(self, raw: str) -> str:
         raw = (raw or "").strip()
@@ -6629,17 +6674,17 @@ class GroupDailyAnalysisPlugin(MaiBotPlugin):
         return "\n".join(lines)[:40000]
 
     @Tool("group_daily_report_lookup",
-          description="读取群聊日报、多天汇总与周报历史存档（只读、不消耗模型额度）。支持自然语言日期或「周报」「多天」关键词及群名/群号；返回紧凑 Markdown。",
+          description="读取群聊日报、多天汇总与周报历史存档（只读、不消耗模型额度）。普通成员仅可查询当前群聊；跨群或私聊查询仅限已显式配置的命令管理员。支持自然语言日期或「周报」「多天」关键词，返回紧凑 Markdown。",
           parameters={
-              "group": {"type": "string", "description": "群号或群名关键词；群聊中留空表示本群"},
+              "group": {"type": "string", "description": "群号或群名关键词；群聊中留空表示本群（普通成员仅限查本群，跨群或私聊仅限已配置的命令管理员）"},
               "date": {"type": "string", "description": "周报/多天/今天/昨天/前天/N天前/YYYY-MM-DD；留空=今天，自动回滑到最近一份存档"},
           })
     async def tool_get_report(self, group: str = "", date: str = "", **kwargs: Any) -> str:
         if not self._multiday_cfg().llm_tools_enabled:
             return "自然语言报告工具已在插件设置中关闭，请使用 /日报、/周报 命令或网页报告库。"
-        gid = self._tool_resolve_group(group, kwargs)
+        gid, err = self._tool_resolve_group(group, kwargs)
         if not gid:
-            return "未找到匹配的群，请提供群号或更准确的群名。"
+            return err or "未找到匹配的群，请提供群号或更准确的群名。"
         raw_date = (date or "").strip()
         if "周报" in raw_date or "本周" in raw_date or "上周" in raw_date:
             listing = await asyncio.to_thread(self._report_store.list_reports, gid, "", "", 1, 1, "", "weekly")
@@ -6664,16 +6709,12 @@ class GroupDailyAnalysisPlugin(MaiBotPlugin):
     async def tool_trigger(self, **kwargs: Any) -> str:
         if not self._multiday_cfg().llm_tools_enabled:
             return "自然语言报告工具已在插件设置中关闭，请使用 /日报、/周报 命令或网页报告库。"
-        stream_id = str(kwargs.get("stream_id") or "")
-        if not stream_id:
-            return "找不到当前会话，请在群聊中使用。"
+        gid, caller_uid, stream_id = self._tool_caller_context(kwargs)
+        if not stream_id or not gid:
+            return "找不到当前群聊会话，请在群聊中使用。"
         admins = self._admin_ids()
-        if admins is not None and str(kwargs.get("user_id") or "") not in admins:
+        if admins is not None and caller_uid not in admins:
             return "仅管理员可触发分析（名单在插件设置的命令管理员里配置）。"
-        msg = kwargs.get("message") or {}
-        gid = ""
-        if isinstance(msg, dict):
-            gid = str((msg.get("message_info", {}).get("group_info") or {}).get("group_id") or "")
         whitelist = self._whitelist_ids()
         if whitelist is not None and gid not in whitelist:
             return "本群不在白名单中，无法触发分析。"
@@ -6688,10 +6729,10 @@ class GroupDailyAnalysisPlugin(MaiBotPlugin):
         async def generate(job):
             return await self._generate_daily_and_send(stream_id, day, theme)
 
-        result = self._jobs.submit("report", gid or stream_id, day, generate, source="llm_tool")
+        result = self._jobs.submit("report", gid, day, generate, source="llm_tool")
         if not result["accepted"]:
             return result["message"]
-        return f"已受理：群 {gid or stream_id} {day} 日报生成中（job {result['job_id']}），完成后自动发群。"
+        return f"已受理：群 {gid} {day} 日报生成中（job {result['job_id']}），完成后自动发群。"
 
     @Command("daily_report", description="手动生成本群日报或多天报告，如 /日报、/日报 7、/日报 scrapbook、/日报 7 scrapbook",
              pattern=r"(?<!\S)/?日报(?:\s+(?P<args>.+?))?\s*$")

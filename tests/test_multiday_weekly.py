@@ -550,7 +550,7 @@ class MultiDayWeeklyAcceptanceTest(unittest.IsolatedAsyncioTestCase):
             "analysis": {"topics": [{"topic": "本周高光", "contributors": ["10001"], "detail": "很棒"}],
                          "titles": [], "quotes": [], "quality": None},
         })
-        md = await self.p.tool_get_report(group="123", date="周报")
+        md = await self.p.tool_get_report(group="123", date="周报", group_id="123")
         self.assertIn("周报", md)
         self.assertIn("本周高光", md)
         self.assertIn("存档优先", md)
@@ -566,7 +566,7 @@ class MultiDayWeeklyAcceptanceTest(unittest.IsolatedAsyncioTestCase):
         await self.p.webui_config_save("multi_day", "llm_tools_enabled", "false")
         self.assertIn(("component.disable", "group_daily_report_lookup"), cap_calls)
         self.assertIn(("component.disable", "group_daily_analysis_trigger"), cap_calls)
-        blocked_msg = await self.p.tool_get_report(group="123", date="周报")
+        blocked_msg = await self.p.tool_get_report(group="123", date="周报", group_id="123")
         self.assertIn("已在插件设置中关闭", blocked_msg)
 
         # 老宿主缺失 component.* 能力时不抛异常
@@ -619,7 +619,10 @@ class MultiDayWeeklyAcceptanceTest(unittest.IsolatedAsyncioTestCase):
             "group_name": "测试大群", "theme": "atri", "message_count": 100, "participant_count": 4,
             "report_kind": "weekly", "window_days": 7, "analysis": {"topics": [], "titles": [], "quotes": [], "quality": None},
         })
-        pv = await self.p.webui_multiday_preview("123", days=7, strategy="存档优先")
+        # 固定在当日 18:00，避免 00:00~11:59 运行时滚动分片中点落在昨日导致误判缺存档
+        preview_ts = datetime.combine(date.today(), datetime.min.time()).timestamp() + 18 * 3600
+        with patch.object(module.time, "time", return_value=preview_ts):
+            pv = await self.p.webui_multiday_preview("123", days=7, strategy="存档优先")
         self.assertTrue(pv["ok"])
         self.assertEqual(pv["estimated_calls"], 1)
         st = await self.p.webui_stats(range_days=7)
